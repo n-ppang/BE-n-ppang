@@ -5,6 +5,5 @@ spring:
     group:
       test: test
       local: local, datasource
-      dev: dev, datasource
       prod: prod, datasource
     active: ${SPRING_PROFILES_ACTIVE:local}
