@@ -1,0 +1,16 @@
+spring:
+  config:
+    activate:
+      on-profile: datasource
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DS_HOST:}:${DS_PORT:}/${DS_DATABASE:}?serverTimezone=Asia/Seoul&zeroDateTimeBehavior=convertToNull&rewriteBatchedStatements=true
+    username: ${DS_USERNAME:}
+    password: ${DS_PASSWORD:}
+
+  jpa:
+    properties:
+      hibernate:
+        default_batch_fetch_size: 1000
+    open-in-view: false
