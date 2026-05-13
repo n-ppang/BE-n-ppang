@@ -18,7 +18,7 @@ services:
       retries: 10
 
   app:
-    image: ghcr.io/${GHCR_OWNER}/${GHCR_REPO}:latest
+    image: ${DOCKERHUB_USERNAME}/be-n-ppang:latest
     container_name: nppang-app
     restart: unless-stopped
     env_file:
