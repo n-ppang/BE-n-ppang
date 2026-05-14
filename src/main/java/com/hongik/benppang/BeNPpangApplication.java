@@ -9,5 +9,4 @@ public class BeNPpangApplication {
     public static void main(String[] args) {
         SpringApplication.run(BeNPpangApplication.class, args);
     }
-
 }
