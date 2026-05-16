@@ -38,3 +38,6 @@ out/
 
 ### secret ###
 .env
+
+### Serena (개인 코딩 에이전트 도구 설정) ###
+.serena/
