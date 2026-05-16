@@ -17,17 +17,17 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(
+            MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        return ResponseEntity.status(INVALID_INPUT_VALUE.getStatus()).body(ErrorResponse.from(INVALID_INPUT_VALUE));
+    }
+
     @ExceptionHandler(CustomException.class)
     public ResponseEntity<ErrorResponse> handleCustomException(CustomException e) {
         ErrorCode errorCode = e.getErrorCode();
         log.warn("CustomException 발생: {} - {}", errorCode.name(), errorCode.getMessage());
         return ResponseEntity.status(errorCode.getStatus()).body(ErrorResponse.from(errorCode));
-    }
-
-    @Override
-    protected ResponseEntity<Object> handleMethodArgumentNotValid(
-            MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        return ResponseEntity.status(INVALID_INPUT_VALUE.getStatus()).body(ErrorResponse.from(INVALID_INPUT_VALUE));
     }
 
     @ExceptionHandler(Exception.class)
