@@ -1,0 +1,49 @@
+package com.hongik.benppang.domain.post.dto.response;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDateTime;
+
+public record PostDetailResponse(
+        @Schema(description = "게시글 ID", example = "1") Long postId,
+        @Schema(description = "게시글 제목", example = "햇반 24개입 공동구매") String title,
+        @Schema(description = "상세 설명", example = "같이 구매해서 나눌 분 찾습니다.") String content,
+        @Schema(description = "대표 이미지 URL", example = "https://s3.url/hetbahn.jpg") String thumbnailUrl,
+        @Schema(description = "상품 총 가격", example = "24000") Long totalPrice,
+        @Schema(description = "1인당 가격", example = "8000") Long pricePerPerson,
+        @Schema(description = "현재 참여 인원", example = "3") Integer currentParticipants,
+        @Schema(description = "최대 모집 인원", example = "4") Integer maxParticipants,
+        @Schema(description = "게시글 상태", example = "IN_PROGRESS") String status,
+        @Schema(description = "작성자 정보") Author author,
+        @Schema(description = "생성 일시", example = "2026-05-13T12:00:00") LocalDateTime createdAt) {
+
+    public static PostDetailResponse of(
+            Long postId,
+            String title,
+            String content,
+            String thumbnailUrl,
+            Long totalPrice,
+            Long pricePerPerson,
+            Integer currentParticipants,
+            Integer maxParticipants,
+            String status,
+            Author author,
+            LocalDateTime createdAt) {
+        return new PostDetailResponse(
+                postId,
+                title,
+                content,
+                thumbnailUrl,
+                totalPrice,
+                pricePerPerson,
+                currentParticipants,
+                maxParticipants,
+                status,
+                author,
+                createdAt);
+    }
+
+    public record Author(
+            @Schema(description = "작성자 ID", example = "1") Long userId,
+            @Schema(description = "작성자 닉네임", example = "길동쓰") String nickname,
+            @Schema(description = "작성자 호수", example = "101호") String roomNumber) {}
+}
