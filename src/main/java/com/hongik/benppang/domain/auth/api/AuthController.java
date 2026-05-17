@@ -12,10 +12,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Auth", description = "인증 API (회원가입/중복검증/로그인)")
@@ -24,28 +24,27 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     @Operation(summary = "회원가입")
+    @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/signup")
-    public ResponseEntity<AuthSignupResponse> signup(@Valid @RequestBody AuthSignupRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(AuthSignupResponse.of(1L));
+    public AuthSignupResponse signup(@Valid @RequestBody AuthSignupRequest request) {
+        return AuthSignupResponse.of(1L);
     }
 
     @Operation(summary = "학번 중복 검증")
     @PostMapping("/check-student-id")
-    public ResponseEntity<AuthCheckStudentIdResponse> checkStudentId(
-            @Valid @RequestBody AuthCheckStudentIdRequest request) {
-        return ResponseEntity.ok(AuthCheckStudentIdResponse.of(true));
+    public AuthCheckStudentIdResponse checkStudentId(@Valid @RequestBody AuthCheckStudentIdRequest request) {
+        return AuthCheckStudentIdResponse.of(true);
     }
 
     @Operation(summary = "닉네임 중복 검증")
     @PostMapping("/check-nickname")
-    public ResponseEntity<AuthCheckNicknameResponse> checkNickname(
-            @Valid @RequestBody AuthCheckNicknameRequest request) {
-        return ResponseEntity.ok(AuthCheckNicknameResponse.of(true));
+    public AuthCheckNicknameResponse checkNickname(@Valid @RequestBody AuthCheckNicknameRequest request) {
+        return AuthCheckNicknameResponse.of(true);
     }
 
     @Operation(summary = "로그인")
     @PostMapping("/login")
-    public ResponseEntity<AuthLoginResponse> login(@Valid @RequestBody AuthLoginRequest request) {
-        return ResponseEntity.ok(AuthLoginResponse.of("eyJhbGciOiJIUzI1NiIsInR5c..."));
+    public AuthLoginResponse login(@Valid @RequestBody AuthLoginRequest request) {
+        return AuthLoginResponse.of("eyJhbGciOiJIUzI1NiIsInR5c...");
     }
 }
