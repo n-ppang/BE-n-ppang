@@ -1,0 +1,393 @@
+# API_SPEC.md
+
+이 문서는 프로젝트의 API 명세서입니다.
+
+---
+
+## 1. 인증 (Auth)
+
+### 1.1 회원가입
+
+- **Method & Endpoint**: `POST /auth/signup`
+- **Request Body**:
+
+```
+{
+  "dormitory": "제2기숙사",
+  "roomNumber": "101호",
+  "studentId": "C123456",
+  "name": "홍길동",
+  "nickname": "길동쓰",
+  "password": "securePassword123!"
+}
+```
+
+- **Response (201 Created)**:
+
+```
+{
+  "userId": 1
+}
+```
+
+### 1.2 학번 중복 검증
+
+- **Method & Endpoint**: `POST /auth/check-student-id`
+- **Request Body**:
+
+```
+{
+  "studentId": "C123456"
+}
+```
+
+- **Response (200 OK)**:
+
+```
+{
+  "isAvailable": true
+}
+```
+
+### 1.3 닉네임 중복 검증
+
+- **Method & Endpoint**: `POST /auth/check-nickname`
+- **Request Body**:
+
+```
+{
+  "nickname": "길동쓰"
+}
+```
+
+- **Response (200 OK)**:
+
+```
+{
+  "isAvailable": true
+}
+```
+
+### 1.4 로그인
+
+- **Method & Endpoint**: `POST /auth/login`
+- **Request Body**:
+
+```
+{
+  "studentId": "C123456",
+  "password": "securePassword123!"
+}
+```
+
+- **Response (200 OK)**:
+
+```
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5c..."
+}
+```
+
+## 2. 회원 (User & My Page)
+
+### 2.1 내 정보 조회
+
+- **Method & Endpoint**: `GET /users/me`
+- **Response (200 OK)**
+
+```
+{
+  "userId": 1,
+  "studentId": "C123456",
+  "name": "홍길동",
+  "nickname": "길동쓰",
+  "dormitory": "제2기숙사",
+  "roomNumber": "101호",
+  "role": "ROLE_USER",
+  "verificationStatus": "APPROVED"
+}
+```
+
+### 2.2 내 정보 수정
+
+- **Method & Endpoint**: `PUT /users/me`
+- **Request Body**:
+
+```
+{
+  "nickname": "새로운닉네임",
+  "currentPassword": "securePassword123!"
+  "newPassword": "newSecurePassword123!"
+}
+```
+
+- **Response (200 OK)**: *(Empty Body)*
+
+### 2.3 기숙사 인증 요청
+
+- **Method & Endpoint**: `POST /users/me/verifications`
+- **Request Body**:
+
+```
+{
+  "imageUrl": "https://s3.bucket.url/images/verify.png"
+}
+```
+
+- **Response (201 Created)**:
+
+```
+{
+  "verificationId": 1
+}
+```
+
+### 2.4 내가 작성한 구매 게시글 목록 조회
+
+- **Method & Endpoint**: `GET /users/me/posts`
+- **Response (200 OK)**:
+
+```
+[
+  {
+    "postId": 1,
+    "title": "햇반 24개입 공동구매",
+    "status": "IN_PROGRESS",
+    "currentParticipants": 3,
+    "maxParticipants": 4,
+    "createdAt": "2026-05-13T12:00:00"
+  }
+]
+```
+
+### 2.5 내가 참여한 구매 게시글 목록 조회
+
+- **Method & Endpoint**: `GET /users/me/participations`
+- **Response (200 OK)**:
+
+```
+[
+  {
+    "postId": 2,
+    "title": "물티슈 10팩 나눔합니다",
+    "status": "CLOSED",
+    "currentParticipants": 2,
+    "maxParticipants": 2,
+    "createdAt": "2026-05-12T15:30:00"
+  }
+]
+```
+
+## 3. 관리자 (Admin)
+
+### 3.1 기숙사 인증 요청 승인 처리
+
+- **Method & Endpoint**: `POST /admin/verifications/{verificationId}/approve`
+- **Request Body**: *(Empty)*
+- **Response (200 OK)**: *(Empty Body)*
+
+### 3.2 기숙사 인증 요청 거절 처리
+
+- **Method & Endpoint**: `POST /admin/verifications/{verificationId}/reject`
+- **Request Body**:
+
+```
+{
+  "rejectReason": "호수 정보가 보이지 않습니다. 다시 캡쳐해주세요."
+}
+```
+
+- **Response (200 OK)**: *(Empty Body)*
+
+## 4. 공동구매 게시글 (Post)
+
+### 4.1 진행 중인 구매 목록 조회
+
+- **Method & Endpoint**: `GET /posts`
+- **Query Parameter**: `?page=0&size=20&sort=createdAt,desc`
+- **Response (200 OK)**:
+
+```
+{
+  "content": [
+    {
+      "postId": 1,
+      "title": "햇반 24개입 공동구매",
+      "thumbnailUrl": "https://s3.url/hetbahn.jpg",
+      "totalPrice": 24000,
+      "pricePerPerson": 8000,
+      "currentParticipants": 3,
+      "maxParticipants": 4,
+      "likeCount": 5,
+      "status": "IN_PROGRESS",
+      "createdAt": "2026-05-13T12:00:00"
+    }
+  ],
+  "pageNumber": 0,
+  "totalPages": 5,
+  "totalElements": 100
+}
+```
+
+### 4.2 구매 게시글 생성
+
+- **Method & Endpoint**: `POST /posts`
+- **Request Body**:
+
+```
+{
+  "title": "햇반 24개입 공동구매",
+  "content": "같이 구매해서 나눌 분 찾습니다.",
+  "thumbnailUrl": "https://s3.url/hetbahn.jpg",
+  "totalPrice": 24000,
+  "maxParticipants": 4
+}
+```
+
+- **Response (201 Created)**:
+
+```
+{
+  "postId": 1
+}
+```
+
+### 4.3 구매 게시글 상세 조회
+
+- **Method & Endpoint**: `GET /posts/{postId}`
+- **Response (200 OK)**:
+
+```
+{
+  "postId": 1,
+  "title": "햇반 24개입 공동구매",
+  "content": "같이 구매해서 나눌 분 찾습니다.",
+  "thumbnailUrl": "https://s3.url/hetbahn.jpg",
+  "totalPrice": 24000,
+  "pricePerPerson": 8000,
+  "currentParticipants": 3,
+  "maxParticipants": 4,
+  "status": "IN_PROGRESS",
+  "author": {
+    "userId": 1,
+    "nickname": "길동쓰",
+    "roomNumber": "101호"
+  },
+  "createdAt": "2026-05-13T12:00:00"
+}
+```
+
+### 4.4 구매 게시글 수정
+
+- **Method & Endpoint**: `PUT /posts/{postId}`
+- **설명**: 멱등하게 작동하므로 수정 가능한 모든 필드를 받습니다. (요구사항: 제목, 내용, 사진, 마감 인원)
+- **Request Body**:
+
+```
+{
+  "title": "수정된 햇반 24개입 공동구매",
+  "content": "내용을 좀 바꿨습니다.",
+  "thumbnailUrl": "https://s3.url/hetbahn_new.jpg",
+  "maxParticipants": 5
+}
+```
+
+- **Response (200 OK)**: *(Empty Body)*
+
+### 4.5 구매 게시글 삭제
+
+- **Method & Endpoint**: `DELETE /posts/{postId}`
+- **Response (204 No Content)**: *(Empty Body)*
+
+### 4.6 공동구매 수동 마감 처리
+
+- **Method & Endpoint**: `POST /posts/{postId}/close`
+- **Request Body**:
+
+```
+{
+  "openChatLink": "https://open.kakao.com/o/sometoken"
+}
+```
+
+- **Response (200 OK)**: *(Empty Body)*
+
+## 5. 구매 참여 (Participation)
+
+### 5.1 공동구매 참여
+
+- **Method & Endpoint**: `POST /posts/{postId}/participations`
+- **Request Body**: *(Empty)*
+- **Response (201 Created)**:
+
+```
+{
+  "participationId": 1
+}
+```
+
+### 5.2 공동구매 참여 취소
+
+- **Method & Endpoint**: `DELETE /posts/{postId}/participations`
+- **Response (204 No Content)**: *(Empty Body)*
+
+## 6. 댓글 (Comment)
+
+### 6.1 특정 게시글의 댓글 목록 조회
+
+- **Method & Endpoint**: `GET /posts/{postId}/comments`
+- **Response (200 OK)**:
+
+```
+[
+  {
+    "commentId": 1,
+    "content": "원산지가 어디인가요?",
+    "author": {
+      "userId": 2,
+      "nickname": "길동길동"
+    },
+    "taggedUser": null,
+    "createdAt": "2026-05-13T12:10:00"
+  }
+]
+```
+
+### 6.2 댓글 작성
+
+- **Method & Endpoint**: `POST /posts/{postId}/comments`
+- **Request Body**:
+
+```
+{
+  "content": "@길동길동 국산입니다.",
+  "taggedUserId": 2
+}
+```
+
+- **Response (201 Created)**:
+
+```
+{
+  "commentId": 1
+}
+```
+
+## 7. 좋아요 (Like)
+
+### 7.1 게시글 좋아요
+
+- **Method & Endpoint**: `POST /posts/{postId}/likes`
+- **Request Body**: *(Empty)*
+- **Response (201 Created)**:
+
+```
+{
+  "likeId": 1
+}
+```
+
+### 7.2 게시글 좋아요 취소
+
+- **Method & Endpoint**: `DELETE /posts/{postId}/likes`
+- **Response (204 No Content)**: *(Empty Body)*

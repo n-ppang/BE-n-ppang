@@ -54,6 +54,7 @@
 - [TESTING.md](TESTING.md): 테스트 구조 및 작성 가이드
 - [CHORE.md](CHORE.md): yml 등 설정 파일 작성 가이드
 - [EXCEPTION.md](EXCEPTION.md): 공통 예외처리 전략
+- [API_SPEC.md](API_SPEC.md): API 명세
 
 ### 인프라 & 배포
 - [DEPLOYMENT.md](DEPLOYMENT.md): AWS 인프라 구조 및 배포 가이드
