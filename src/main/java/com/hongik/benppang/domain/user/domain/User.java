@@ -68,7 +68,6 @@ public class User extends BaseEntity {
         this.password = encodedPassword;
         this.role = role;
         this.verificationStatus = verificationStatus;
-        this.rejectReason = null;
     }
 
     public static User signup(
