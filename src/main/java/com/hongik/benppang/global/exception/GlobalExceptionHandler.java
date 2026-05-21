@@ -33,7 +33,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException e) {
         log.warn("DataIntegrityViolationException 발생 (동시성 중복 등): {}", e.getMessage());
-        return ResponseEntity.status(USER_DUPLICATED.getStatus()).body(ErrorResponse.from(USER_DUPLICATED));
+        return ResponseEntity.status(RESOURCE_DUPLICATED.getStatus()).body(ErrorResponse.from(RESOURCE_DUPLICATED));
     }
 
     @ExceptionHandler(Exception.class)

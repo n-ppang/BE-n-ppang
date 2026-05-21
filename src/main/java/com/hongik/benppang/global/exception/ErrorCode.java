@@ -16,10 +16,11 @@ public enum ErrorCode {
     SERVER_ERROR(INTERNAL_SERVER_ERROR, "서버 에러가 발생했습니다. 관리자에게 문의 바랍니다."),
     INVALID_INPUT_VALUE(BAD_REQUEST, "입력값이 올바르지 않습니다."),
 
+    RESOURCE_DUPLICATED(CONFLICT, "이미 사용 중인 정보입니다."),
+
     USER_NOT_FOUND(NOT_FOUND, "사용자를 찾을 수 없습니다."),
     USER_STUDENT_ID_DUPLICATED(CONFLICT, "이미 사용 중인 학번입니다."),
     USER_NICKNAME_DUPLICATED(CONFLICT, "이미 사용 중인 닉네임입니다."),
-    USER_DUPLICATED(CONFLICT, "이미 사용 중인 회원 정보입니다."),
 
     AUTH_INVALID_PASSWORD(UNAUTHORIZED, "비밀번호가 일치하지 않습니다.");
 
