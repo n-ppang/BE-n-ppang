@@ -68,6 +68,8 @@
 애플리케이션 서비스 구현:
 - 도메인 서비스와 저장소, 외부 API 호출 간 흐름 제어
 - `@Transactional`으로 트랜잭션 관리, 경계 설정
+    - 클래스단 `@Transactional`은 절대 사용하지 않음 (불필요한 트랜잭션이 시작될 위험, 경계 의도가 코드에서 드러나지 않음)
+    - 트랜잭션이 필요한 서비스 메서드에만 메서드단 `@Transactional`을 선택적으로 부여 (쓰기 메서드는 기본 `@Transactional`, 여러 조회가 한 트랜잭션 안에서 묶여야 하는 경우에만 `@Transactional(readOnly = true)`)
 - DB 확인이 필요한 입력 값 검증 (예: 요청 id 검증)
 
 ### API (Controller)
