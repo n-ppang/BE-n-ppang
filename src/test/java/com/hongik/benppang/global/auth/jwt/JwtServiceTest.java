@@ -3,6 +3,8 @@ package com.hongik.benppang.global.auth.jwt;
 import static org.assertj.core.api.Assertions.*;
 
 import com.hongik.benppang.domain.user.domain.Role;
+import com.hongik.benppang.global.auth.JwtService;
+import com.hongik.benppang.global.property.JwtProperty;
 import com.hongik.benppang.helper.BaseIntegrationTest;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;

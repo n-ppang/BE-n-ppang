@@ -1,4 +1,4 @@
-package com.hongik.benppang.global.common;
+package com.hongik.benppang.global.auditing;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;

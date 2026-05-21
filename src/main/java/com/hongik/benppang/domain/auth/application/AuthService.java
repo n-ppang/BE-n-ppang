@@ -12,7 +12,7 @@ import com.hongik.benppang.domain.auth.dto.response.AuthLoginResponse;
 import com.hongik.benppang.domain.auth.dto.response.AuthSignupResponse;
 import com.hongik.benppang.domain.user.dao.UserRepository;
 import com.hongik.benppang.domain.user.domain.User;
-import com.hongik.benppang.global.auth.jwt.JwtService;
+import com.hongik.benppang.global.auth.JwtService;
 import com.hongik.benppang.global.exception.CustomException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;

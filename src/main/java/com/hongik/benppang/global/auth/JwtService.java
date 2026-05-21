@@ -1,16 +1,15 @@
-package com.hongik.benppang.global.auth.jwt;
+package com.hongik.benppang.global.auth;
 
 import com.hongik.benppang.domain.user.domain.Role;
+import com.hongik.benppang.global.property.JwtProperty;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import javax.crypto.SecretKey;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Service;
 
 @Service
-@EnableConfigurationProperties(JwtProperty.class)
 public class JwtService {
 
     private final SecretKey signingKey;
