@@ -1,7 +1,7 @@
 package com.hongik.benppang.domain.verification.api;
 
-import com.hongik.benppang.domain.verification.dto.request.VerificationRequest;
-import com.hongik.benppang.domain.verification.dto.response.VerificationResponse;
+import com.hongik.benppang.domain.verification.dto.request.VerificationCreateRequest;
+import com.hongik.benppang.domain.verification.dto.response.VerificationCreateResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -20,7 +20,7 @@ public class VerificationController {
     @Operation(summary = "기숙사 인증 요청")
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
-    public VerificationResponse requestVerification(@Valid @RequestBody VerificationRequest request) {
-        return VerificationResponse.of(1L);
+    public VerificationCreateResponse createVerification(@Valid @RequestBody VerificationCreateRequest request) {
+        return VerificationCreateResponse.of(1L);
     }
 }

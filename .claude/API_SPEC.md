@@ -186,7 +186,7 @@
 - **Request Body**: *(Empty)*
 - **Response (200 OK)**: *(Empty Body)*
 
-### 3.2 기숙사 인증 요청 거절 처리 (어드민)
+### 3.3 기숙사 인증 요청 거절 처리 (어드민)
 
 - **Method & Endpoint**: `POST /admin/verifications/{verificationId}/reject`
 - **Request Body**:
