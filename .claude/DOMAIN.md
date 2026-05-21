@@ -14,6 +14,10 @@
 - api/ - 컨트롤러 (HTTP 인터페이스)
 - dto/ - 요청/응답 DTO
 
+도메인 공통 요소:
+
+- `domain/common/` - 여러 도메인이 공유하는 공통 부모/베이스 (예: `BaseEntity`)
+
 ### Domain (Entity, DomainService, DomainEvent)
 
 디렉토리 구조: `domain/[domain]/domain/`
@@ -22,7 +26,7 @@
 - JPA `@Entity` 어노테이션으로 데이터베이스 매핑
 - PK는 `@Id` 어노테이션으로 지정, AutoIncrement 사용
 - 비즈니스 로직은 최대한 엔티티에 위치하게 할 것 (풍부한 도메인 모델)
-- `BaseEntity` 확장으로 감사 추적 및 도메인 이벤트 자동 관리
+- `domain/common/BaseEntity` 확장으로 감사 추적 및 도메인 이벤트 자동 관리
 
 도메인 서비스 구현:
 - `@DomainService` 어노테이션 사용

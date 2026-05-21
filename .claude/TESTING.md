@@ -19,10 +19,11 @@
 디렉토리 구조: `src/test/java/`
 - `acceptance/` - 시나리오 기반 인수 테스트
 - `config/` - 테스트 전용 설정 클래스 (`TestQuerydslConfig.java`, `TestSyncExecutorConfig.java`, `TestHelperConfig.java`)
+- `constant/` - 도메인별 테스트 상수 (`TestUserConstant.java`, `TestPostConstant.java` 등)
 - `domain/[domain]/application/` - [Domain]ServiceTest.java (애플리케이션 서비스 통합 테스트)
 - `domain/[domain]/domain/` - [Domain].java, [Domain]Service.java (도메인 로직 단위 테스트)
-- `global/` - 전역 컴포넌트 테스트 (어노테이션, Runner, Util 클래스 등), 테스트용 상수
-- `helper/` - 테스트 헬퍼 클래스 (`BaseIntegrationTest.java`, `FixtureHelper.java`, `TestConstants.java`, `InMemoryLockUtil` 등)
+- `global/` - 전역 컴포넌트 테스트 (어노테이션, Runner, Util 클래스 등)
+- `helper/` - 테스트 헬퍼 클래스 (`BaseIntegrationTest.java`, `FixtureHelper.java`, `InMemoryLockUtil` 등)
 
 ### 테스트 환경 설정
 
@@ -100,18 +101,23 @@ Spring 의존성 없이 엔티티와 도메인 서비스의 비즈니스 로직�
 
 데이터 준비:
 - 테스트 내에서 필요한 객체를 직접 생성 혹은 `FixtureHelper` 사용
-- 하드코딩 대신 `TestConstants` 상수 사용
+- 하드코딩 대신 `constant/` 패키지의 도메인별 상수 클래스 사용 (`TestUserConstant` 등)
+- 상수는 `import static ... .Test{Domain}Constant.*` 형태로 와일드카드 static import해서 사용
 - 최소한의 필수 데이터만 포함
 - 명확한 변수명으로 의도 드러내기
 
 ### 테스트 헬퍼
 
-#### TestConstants (`helper/TestConstants.java`)
+#### 테스트 상수 (`constant/Test{Domain}Constant.java`)
 
-단위 테스트에서 반복되는 테스트용 값을 상수로 관리합니다.
+단위 테스트에서 반복되는 테스트용 값을 **도메인별로 분리된 상수 클래스**에 보관합니다.
 
-- 특정 도메인 관련: `USER_NAME`, `EMAIL`, `PASSWORD`, `ORGANIZATION`, `PHONE`
-- 공통: `DEFAULT_DATE_TIME`
+- 위치: `src/test/java/com/hongik/benppang/constant/`
+- 네이밍: `Test` + 도메인명 + `Constant` (예: `TestUserConstant`, `TestPostConstant`)
+- 구조: `private` 생성자를 가진 `final` 클래스에 `public static final` 상수만 정의
+- 사용: `import static com.hongik.benppang.constant.TestUserConstant.*;` 형태로 와일드카드 static import
+- 예시 상수:
+    - User 도메인: `DORMITORY`, `ROOM_NUMBER`, `STUDENT_ID`, `NAME`, `NICKNAME`, `ENCODED_PASSWORD`
 
 #### FixtureHelper (`helper/FixtureHelper.java`)
 
