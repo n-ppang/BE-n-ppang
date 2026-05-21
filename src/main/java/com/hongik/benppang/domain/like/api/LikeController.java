@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,12 +18,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class LikeController {
 
     @Operation(summary = "게시글 좋아요")
+    @PreAuthorize("hasAuthority('APPROVED')")
     @PostMapping
     public ResponseEntity<LikeCreateResponse> like(@PathVariable Long postId) {
         return ResponseEntity.status(HttpStatus.CREATED).body(LikeCreateResponse.of(1L));
     }
 
     @Operation(summary = "게시글 좋아요 취소")
+    @PreAuthorize("hasAuthority('APPROVED')")
     @DeleteMapping
     public ResponseEntity<Void> unlike(@PathVariable Long postId) {
         return ResponseEntity.noContent().build();

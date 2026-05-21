@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,12 +18,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class ParticipationController {
 
     @Operation(summary = "공동구매 참여")
+    @PreAuthorize("hasAuthority('APPROVED')")
     @PostMapping
     public ResponseEntity<ParticipationCreateResponse> participate(@PathVariable Long postId) {
         return ResponseEntity.status(HttpStatus.CREATED).body(ParticipationCreateResponse.of(1L));
     }
 
     @Operation(summary = "공동구매 참여 취소")
+    @PreAuthorize("hasAuthority('APPROVED')")
     @DeleteMapping
     public ResponseEntity<Void> cancelParticipation(@PathVariable Long postId) {
         return ResponseEntity.noContent().build();

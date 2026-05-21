@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,6 +32,7 @@ public class CommentController {
     }
 
     @Operation(summary = "댓글 작성")
+    @PreAuthorize("hasAuthority('APPROVED')")
     @PostMapping
     public ResponseEntity<CommentCreateResponse> createComment(
             @PathVariable Long postId, @Valid @RequestBody CommentCreateRequest request) {
