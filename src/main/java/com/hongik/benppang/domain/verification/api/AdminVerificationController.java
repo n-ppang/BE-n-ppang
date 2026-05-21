@@ -4,6 +4,7 @@ import com.hongik.benppang.domain.verification.dto.request.VerificationRejectReq
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,10 +18,14 @@ public class AdminVerificationController {
 
     @Operation(summary = "기숙사 인증 요청 승인 처리")
     @PostMapping("/{verificationId}/approve")
-    public void approveVerification(@PathVariable Long verificationId) {}
+    public ResponseEntity<Void> approveVerification(@PathVariable Long verificationId) {
+        return ResponseEntity.ok().build();
+    }
 
     @Operation(summary = "기숙사 인증 요청 거절 처리")
     @PostMapping("/{verificationId}/reject")
-    public void rejectVerification(
-            @PathVariable Long verificationId, @Valid @RequestBody VerificationRejectRequest request) {}
+    public ResponseEntity<Void> rejectVerification(
+            @PathVariable Long verificationId, @Valid @RequestBody VerificationRejectRequest request) {
+        return ResponseEntity.ok().build();
+    }
 }
