@@ -26,7 +26,8 @@
 
 ```
 {
-  "userId": 1
+  "userId": 1,
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5c..."
 }
 ```
 

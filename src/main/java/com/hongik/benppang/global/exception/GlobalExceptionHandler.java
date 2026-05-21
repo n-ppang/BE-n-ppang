@@ -1,9 +1,9 @@
 package com.hongik.benppang.global.exception;
 
-import static com.hongik.benppang.global.exception.ErrorCode.INVALID_INPUT_VALUE;
-import static com.hongik.benppang.global.exception.ErrorCode.SERVER_ERROR;
+import static com.hongik.benppang.global.exception.ErrorCode.*;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +28,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ErrorCode errorCode = e.getErrorCode();
         log.warn("CustomException 발생: {} - {}", errorCode.name(), errorCode.getMessage());
         return ResponseEntity.status(errorCode.getStatus()).body(ErrorResponse.from(errorCode));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException e) {
+        log.warn("DataIntegrityViolationException 발생: {}", e.getMessage());
+        return ResponseEntity.status(DATA_INTEGRITY_VIOLATION.getStatus())
+                .body(ErrorResponse.from(DATA_INTEGRITY_VIOLATION));
     }
 
     @ExceptionHandler(Exception.class)

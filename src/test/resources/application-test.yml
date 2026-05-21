@@ -10,3 +10,7 @@ spring:
     properties:
       hibernate:
         default_batch_fetch_size: 1000
+
+jwt:
+  secret: test-jwt-secret-for-integration-tests-with-enough-length!!
+  expiration-seconds: 3600

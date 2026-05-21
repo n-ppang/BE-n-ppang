@@ -7,3 +7,7 @@ basic:
   auth:
     username: ${BASIC_AUTH_USERNAME:test}
     password: ${BASIC_AUTH_PASSWORD:test1234}
+
+jwt:
+  secret: ${JWT_SECRET:local-development-jwt-secret-please-override-in-prod-32bytes!!}
+  expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
