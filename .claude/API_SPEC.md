@@ -123,26 +123,7 @@
 
 - **Response (200 OK)**: *(Empty Body)*
 
-### 2.3 기숙사 인증 요청
-
-- **Method & Endpoint**: `POST /users/me/verifications`
-- **Request Body**:
-
-```
-{
-  "imageUrl": "https://s3.bucket.url/images/verify.png"
-}
-```
-
-- **Response (201 Created)**:
-
-```
-{
-  "verificationId": 1
-}
-```
-
-### 2.4 내가 작성한 구매 게시글 목록 조회
+### 2.3 내가 작성한 구매 게시글 목록 조회
 
 - **Method & Endpoint**: `GET /users/me/posts`
 - **Response (200 OK)**:
@@ -160,7 +141,7 @@
 ]
 ```
 
-### 2.5 내가 참여한 구매 게시글 목록 조회
+### 2.4 내가 참여한 구매 게시글 목록 조회
 
 - **Method & Endpoint**: `GET /users/me/participations`
 - **Response (200 OK)**:
@@ -178,15 +159,34 @@
 ]
 ```
 
-## 3. 관리자 (Admin)
+## 3. 기숙사 인증 (Verification)
 
-### 3.1 기숙사 인증 요청 승인 처리
+### 3.1 기숙사 인증 요청 (유저용)
+
+- **Method & Endpoint**: `POST /verifications`
+- **Request Body**:
+
+```
+{
+  "imageUrl": "https://s3.bucket.url/images/verify.png"
+}
+```
+
+- **Response (201 Created)**:
+
+```
+{
+  "verificationId": 1
+}
+```
+
+### 3.2 기숙사 인증 요청 승인 처리 (어드민)
 
 - **Method & Endpoint**: `POST /admin/verifications/{verificationId}/approve`
 - **Request Body**: *(Empty)*
 - **Response (200 OK)**: *(Empty Body)*
 
-### 3.2 기숙사 인증 요청 거절 처리
+### 3.2 기숙사 인증 요청 거절 처리 (어드민)
 
 - **Method & Endpoint**: `POST /admin/verifications/{verificationId}/reject`
 - **Request Body**:
