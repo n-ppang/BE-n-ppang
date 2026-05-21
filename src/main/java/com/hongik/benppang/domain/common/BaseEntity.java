@@ -1,4 +1,4 @@
-package com.hongik.benppang.global.common;
+package com.hongik.benppang.domain.common;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;

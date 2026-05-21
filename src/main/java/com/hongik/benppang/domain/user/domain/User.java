@@ -1,6 +1,6 @@
 package com.hongik.benppang.domain.user.domain;
 
-import com.hongik.benppang.global.common.BaseEntity;
+import com.hongik.benppang.domain.common.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

@@ -1,5 +1,6 @@
 package com.hongik.benppang.domain.user.domain;
 
+import static com.hongik.benppang.constant.TestUserConstant.*;
 import static org.assertj.core.api.Assertions.*;
 
 import org.junit.jupiter.api.DisplayName;
@@ -7,13 +8,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 class UserTest {
-
-    private static final String DORMITORY = "제2기숙사";
-    private static final String ROOM_NUMBER = "101호";
-    private static final String STUDENT_ID = "C123456";
-    private static final String NAME = "홍길동";
-    private static final String NICKNAME = "길동쓰";
-    private static final String ENCODED_PASSWORD = "{bcrypt}encoded-password-value";
 
     @Nested
     @DisplayName("회원가입할 때")
