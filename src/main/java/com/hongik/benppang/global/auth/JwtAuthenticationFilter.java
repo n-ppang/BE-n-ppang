@@ -1,7 +1,8 @@
 package com.hongik.benppang.global.auth;
 
+import static com.hongik.benppang.global.exception.ErrorCode.*;
+
 import com.hongik.benppang.global.exception.CustomException;
-import com.hongik.benppang.global.exception.ErrorCode;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -41,8 +42,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(authentication);
         } catch (CustomException e) {
-            ErrorCode errorCode = e.getErrorCode();
-            request.setAttribute(AUTH_ERROR_CODE_ATTRIBUTE, errorCode);
+            request.setAttribute(AUTH_ERROR_CODE_ATTRIBUTE, e.getErrorCode());
+        } catch (Exception e) {
+            request.setAttribute(AUTH_ERROR_CODE_ATTRIBUTE, AUTH_INVALID_TOKEN);
         }
 
         chain.doFilter(request, response);

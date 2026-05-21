@@ -126,5 +126,21 @@ class JwtAuthenticationFilterTest {
             assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
             verify(chain).doFilter(request, response);
         }
+
+        @Test
+        void 예상치_못한_RuntimeException이_발생해도_AUTH_INVALID_TOKEN_attribute를_설정하고_체인을_계속_진행한다() throws Exception {
+            String token = "x";
+            when(jwtService.parse(token)).thenThrow(new RuntimeException("unexpected"));
+            MockHttpServletRequest request = new MockHttpServletRequest();
+            request.addHeader("Authorization", "Bearer " + token);
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            FilterChain chain = mock(FilterChain.class);
+
+            filter.doFilter(request, response, chain);
+
+            assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+            assertThat(request.getAttribute("authErrorCode")).isEqualTo(AUTH_INVALID_TOKEN);
+            verify(chain).doFilter(request, response);
+        }
     }
 }
