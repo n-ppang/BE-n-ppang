@@ -3,6 +3,7 @@ package com.hongik.benppang.global.auth.jwt;
 import static org.assertj.core.api.Assertions.*;
 
 import com.hongik.benppang.domain.user.domain.Role;
+import com.hongik.benppang.helper.BaseIntegrationTest;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
@@ -11,13 +12,15 @@ import java.nio.charset.StandardCharsets;
 import javax.crypto.SecretKey;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
-class JwtServiceTest {
+class JwtServiceTest extends BaseIntegrationTest {
 
-    private static final String SECRET = "unit-test-jwt-secret-with-enough-length-for-hmac-sha256!!";
-    private static final long EXPIRATION_SECONDS = 3600L;
+    @Autowired
+    private JwtService jwtService;
 
-    private final JwtService jwtService = new JwtService(new JwtProperty(SECRET, EXPIRATION_SECONDS));
+    @Autowired
+    private JwtProperty jwtProperty;
 
     @Nested
     class 액세스_토큰을_생성할_때 {
@@ -55,12 +58,12 @@ class JwtServiceTest {
             Claims claims = parse(token).getPayload();
             long diffSeconds =
                     (claims.getExpiration().getTime() - claims.getIssuedAt().getTime()) / 1_000L;
-            assertThat(diffSeconds).isEqualTo(EXPIRATION_SECONDS);
+            assertThat(diffSeconds).isEqualTo(jwtProperty.getExpirationSeconds());
         }
     }
 
     private Jws<Claims> parse(String token) {
-        SecretKey key = Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
+        SecretKey key = Keys.hmacShaKeyFor(jwtProperty.getSecret().getBytes(StandardCharsets.UTF_8));
         return Jwts.parser().verifyWith(key).build().parseSignedClaims(token);
     }
 }
