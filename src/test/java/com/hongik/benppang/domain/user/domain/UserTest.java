@@ -3,18 +3,15 @@ package com.hongik.benppang.domain.user.domain;
 import static com.hongik.benppang.constant.TestUserConstant.*;
 import static org.assertj.core.api.Assertions.*;
 
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 class UserTest {
 
     @Nested
-    @DisplayName("회원가입할 때")
-    class Signup {
+    class 회원가입할_때 {
 
         @Test
-        @DisplayName("User.signup 으로 생성하면 입력한 값이 그대로 보관된다")
         void signup으로_생성하면_입력값이_보관된다() {
             User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
 
@@ -27,23 +24,20 @@ class UserTest {
         }
 
         @Test
-        @DisplayName("User.signup 으로 생성하면 role 은 ROLE_USER 로 초기화된다")
-        void signup으로_생성하면_role은_ROLE_USER다() {
+        void signup으로_생성하면_role은_ROLE_USER로_초기화된다() {
             User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
 
             assertThat(user.getRole()).isEqualTo(Role.ROLE_USER);
         }
 
         @Test
-        @DisplayName("User.signup 으로 생성하면 verificationStatus 는 PENDING 으로 초기화된다")
-        void signup으로_생성하면_verificationStatus는_PENDING이다() {
+        void signup으로_생성하면_verificationStatus는_PENDING으로_초기화된다() {
             User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
 
             assertThat(user.getVerificationStatus()).isEqualTo(VerificationStatus.PENDING);
         }
 
         @Test
-        @DisplayName("User.signup 으로 생성하면 rejectReason 은 null 이다")
         void signup으로_생성하면_rejectReason은_null이다() {
             User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
 
@@ -52,12 +46,10 @@ class UserTest {
     }
 
     @Nested
-    @DisplayName("닉네임을 변경할 때")
-    class ChangeNickname {
+    class 닉네임을_변경할_때 {
 
         @Test
-        @DisplayName("changeNickname 을 호출하면 닉네임이 새 값으로 바뀐다")
-        void changeNickname을_호출하면_닉네임이_바뀐다() {
+        void changeNickname을_호출하면_닉네임이_새_값으로_바뀐다() {
             User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
             String newNickname = "새로운닉네임";
 
@@ -68,12 +60,10 @@ class UserTest {
     }
 
     @Nested
-    @DisplayName("비밀번호를 변경할 때")
-    class ChangePassword {
+    class 비밀번호를_변경할_때 {
 
         @Test
-        @DisplayName("changePassword 를 호출하면 password 가 새로 전달된 인코딩 값으로 바뀐다")
-        void changePassword를_호출하면_password가_바뀐다() {
+        void changePassword를_호출하면_password가_새로_전달된_인코딩_값으로_바뀐다() {
             User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
             String newEncodedPassword = "{bcrypt}new-encoded-password-value";
 
@@ -84,12 +74,10 @@ class UserTest {
     }
 
     @Nested
-    @DisplayName("인증을 승인할 때")
-    class ApproveVerification {
+    class 인증을_승인할_때 {
 
         @Test
-        @DisplayName("approveVerification 을 호출하면 verificationStatus 가 APPROVED 가 된다")
-        void approveVerification을_호출하면_상태가_APPROVED가_된다() {
+        void approveVerification을_호출하면_verificationStatus가_APPROVED가_된다() {
             User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
 
             user.approveVerification();
@@ -98,8 +86,7 @@ class UserTest {
         }
 
         @Test
-        @DisplayName("이전에 거절된 상태였다면 rejectReason 이 null 로 초기화된다")
-        void 이전에_거절된_상태였다면_rejectReason이_초기화된다() {
+        void 이전에_거절된_상태였다면_rejectReason이_null로_초기화된다() {
             User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
             user.rejectVerification("호수가 보이지 않습니다.");
 
@@ -111,12 +98,10 @@ class UserTest {
     }
 
     @Nested
-    @DisplayName("인증을 거절할 때")
-    class RejectVerification {
+    class 인증을_거절할_때 {
 
         @Test
-        @DisplayName("rejectVerification(reason) 을 호출하면 verificationStatus 가 REJECTED 가 된다")
-        void rejectVerification을_호출하면_상태가_REJECTED가_된다() {
+        void rejectVerification을_호출하면_verificationStatus가_REJECTED가_된다() {
             User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
             String reason = "호수 정보가 보이지 않습니다.";
 
@@ -126,8 +111,7 @@ class UserTest {
         }
 
         @Test
-        @DisplayName("rejectVerification(reason) 을 호출하면 rejectReason 이 전달된 사유로 저장된다")
-        void rejectVerification을_호출하면_rejectReason이_저장된다() {
+        void rejectVerification을_호출하면_rejectReason이_전달된_사유로_저장된다() {
             User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
             String reason = "호수 정보가 보이지 않습니다.";
 
