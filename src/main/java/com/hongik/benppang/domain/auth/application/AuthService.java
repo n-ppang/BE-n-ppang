@@ -1,0 +1,76 @@
+package com.hongik.benppang.domain.auth.application;
+
+import static com.hongik.benppang.global.exception.ErrorCode.*;
+
+import com.hongik.benppang.domain.auth.dto.request.AuthCheckNicknameRequest;
+import com.hongik.benppang.domain.auth.dto.request.AuthCheckStudentIdRequest;
+import com.hongik.benppang.domain.auth.dto.request.AuthLoginRequest;
+import com.hongik.benppang.domain.auth.dto.request.AuthSignupRequest;
+import com.hongik.benppang.domain.auth.dto.response.AuthCheckNicknameResponse;
+import com.hongik.benppang.domain.auth.dto.response.AuthCheckStudentIdResponse;
+import com.hongik.benppang.domain.auth.dto.response.AuthLoginResponse;
+import com.hongik.benppang.domain.auth.dto.response.AuthSignupResponse;
+import com.hongik.benppang.domain.user.dao.UserRepository;
+import com.hongik.benppang.domain.user.domain.User;
+import com.hongik.benppang.global.auth.jwt.JwtService;
+import com.hongik.benppang.global.exception.CustomException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class AuthService {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+
+    @Transactional
+    public AuthSignupResponse signup(AuthSignupRequest request) {
+        if (userRepository.existsByStudentId(request.studentId())) {
+            throw CustomException.from(USER_STUDENT_ID_DUPLICATED);
+        }
+        if (userRepository.existsByNickname(request.nickname())) {
+            throw CustomException.from(USER_NICKNAME_DUPLICATED);
+        }
+
+        String encodedPassword = passwordEncoder.encode(request.password());
+        User user = User.signup(
+                request.dormitory(),
+                request.roomNumber(),
+                request.studentId(),
+                request.name(),
+                request.nickname(),
+                encodedPassword);
+        User saved = userRepository.save(user);
+
+        String accessToken = jwtService.createAccessToken(saved.getId(), saved.getRole());
+        return AuthSignupResponse.of(saved.getId(), accessToken);
+    }
+
+    public AuthCheckStudentIdResponse checkStudentId(AuthCheckStudentIdRequest request) {
+        boolean isAvailable = !userRepository.existsByStudentId(request.studentId());
+        return AuthCheckStudentIdResponse.of(isAvailable);
+    }
+
+    public AuthCheckNicknameResponse checkNickname(AuthCheckNicknameRequest request) {
+        boolean isAvailable = !userRepository.existsByNickname(request.nickname());
+        return AuthCheckNicknameResponse.of(isAvailable);
+    }
+
+    public AuthLoginResponse login(AuthLoginRequest request) {
+        User user = userRepository
+                .findByStudentId(request.studentId())
+                .orElseThrow(() -> CustomException.from(USER_NOT_FOUND));
+
+        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
+            throw CustomException.from(AUTH_INVALID_PASSWORD);
+        }
+
+        String accessToken = jwtService.createAccessToken(user.getId(), user.getRole());
+        return AuthLoginResponse.of(accessToken);
+    }
+}
