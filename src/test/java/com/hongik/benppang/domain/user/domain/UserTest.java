@@ -36,13 +36,6 @@ class UserTest {
 
             assertThat(user.getVerificationStatus()).isEqualTo(VerificationStatus.PENDING);
         }
-
-        @Test
-        void signup으로_생성하면_rejectReason은_null이다() {
-            User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
-
-            assertThat(user.getRejectReason()).isNull();
-        }
     }
 
     @Nested
@@ -72,17 +65,6 @@ class UserTest {
 
             assertThat(user.getVerificationStatus()).isEqualTo(VerificationStatus.APPROVED);
         }
-
-        @Test
-        void 이전에_거절된_상태였다면_rejectReason이_null로_초기화된다() {
-            User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
-            user.rejectVerification("호수가 보이지 않습니다.");
-
-            user.approveVerification();
-
-            assertThat(user.getVerificationStatus()).isEqualTo(VerificationStatus.APPROVED);
-            assertThat(user.getRejectReason()).isNull();
-        }
     }
 
     @Nested
@@ -91,21 +73,10 @@ class UserTest {
         @Test
         void rejectVerification을_호출하면_verificationStatus가_REJECTED가_된다() {
             User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
-            String reason = "호수 정보가 보이지 않습니다.";
 
-            user.rejectVerification(reason);
+            user.rejectVerification();
 
             assertThat(user.getVerificationStatus()).isEqualTo(VerificationStatus.REJECTED);
-        }
-
-        @Test
-        void rejectVerification을_호출하면_rejectReason이_전달된_사유로_저장된다() {
-            User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
-            String reason = "호수 정보가 보이지 않습니다.";
-
-            user.rejectVerification(reason);
-
-            assertThat(user.getRejectReason()).isEqualTo(reason);
         }
     }
 }

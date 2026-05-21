@@ -49,8 +49,6 @@ public class User extends BaseEntity {
     @Column(nullable = false)
     private VerificationStatus verificationStatus;
 
-    private String rejectReason;
-
     private User(
             String dormitory,
             String roomNumber,
@@ -95,11 +93,9 @@ public class User extends BaseEntity {
 
     public void approveVerification() {
         this.verificationStatus = VerificationStatus.APPROVED;
-        this.rejectReason = null;
     }
 
-    public void rejectVerification(String reason) {
+    public void rejectVerification() {
         this.verificationStatus = VerificationStatus.REJECTED;
-        this.rejectReason = reason;
     }
 }
