@@ -50,16 +50,19 @@ public class AuthService {
         return AuthSignupResponse.of(saved.getId(), accessToken);
     }
 
+    @Transactional(readOnly = true)
     public AuthCheckStudentIdResponse checkStudentId(AuthCheckStudentIdRequest request) {
         boolean isAvailable = !userRepository.existsByStudentId(request.studentId());
         return AuthCheckStudentIdResponse.of(isAvailable);
     }
 
+    @Transactional(readOnly = true)
     public AuthCheckNicknameResponse checkNickname(AuthCheckNicknameRequest request) {
         boolean isAvailable = !userRepository.existsByNickname(request.nickname());
         return AuthCheckNicknameResponse.of(isAvailable);
     }
 
+    @Transactional(readOnly = true)
     public AuthLoginResponse login(AuthLoginRequest request) {
         User user = userRepository
                 .findByStudentId(request.studentId())
