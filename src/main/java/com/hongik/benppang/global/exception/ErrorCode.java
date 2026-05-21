@@ -2,6 +2,7 @@ package com.hongik.benppang.global.exception;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.CONFLICT;
+import static org.springframework.http.HttpStatus.FORBIDDEN;
 import static org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
@@ -22,7 +23,10 @@ public enum ErrorCode {
     USER_STUDENT_ID_DUPLICATED(CONFLICT, "이미 사용 중인 학번입니다."),
     USER_NICKNAME_DUPLICATED(CONFLICT, "이미 사용 중인 닉네임입니다."),
 
-    AUTH_INVALID_PASSWORD(UNAUTHORIZED, "비밀번호가 일치하지 않습니다.");
+    AUTH_INVALID_PASSWORD(UNAUTHORIZED, "비밀번호가 일치하지 않습니다."),
+    AUTH_UNAUTHENTICATED(UNAUTHORIZED, "인증이 필요합니다."),
+    AUTH_INVALID_TOKEN(UNAUTHORIZED, "유효하지 않은 인증 토큰입니다."),
+    AUTH_FORBIDDEN(FORBIDDEN, "접근 권한이 없습니다.");
 
     private final HttpStatus status;
     private final String message;
