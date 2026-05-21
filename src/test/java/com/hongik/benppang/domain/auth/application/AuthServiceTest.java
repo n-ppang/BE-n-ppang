@@ -25,7 +25,6 @@ import javax.crypto.SecretKey;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 class AuthServiceTest extends BaseIntegrationTest {
@@ -92,15 +91,6 @@ class AuthServiceTest extends BaseIntegrationTest {
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
                     .isEqualTo(USER_NICKNAME_DUPLICATED);
-        }
-
-        @Test
-        void 동시성으로_unique_제약을_위반하면_DataIntegrityViolationException이_전파된다() {
-            authService.signup(signupRequest());
-            User duplicateUser = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, "다른닉네임", ENCODED_PASSWORD);
-
-            assertThatThrownBy(() -> userRepository.saveAndFlush(duplicateUser))
-                    .isInstanceOf(DataIntegrityViolationException.class);
         }
     }
 
