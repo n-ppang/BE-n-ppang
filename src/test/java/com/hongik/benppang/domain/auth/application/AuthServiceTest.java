@@ -95,7 +95,7 @@ class AuthServiceTest extends BaseIntegrationTest {
         }
 
         @Test
-        void 동시성으로_unique_제약을_위반하면_DataIntegrityViolationException이_전파되어_핸들러가_409로_매핑한다() {
+        void 동시성으로_unique_제약을_위반하면_DataIntegrityViolationException이_전파된다() {
             authService.signup(signupRequest());
             User duplicateUser = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, "다른닉네임", ENCODED_PASSWORD);
 
