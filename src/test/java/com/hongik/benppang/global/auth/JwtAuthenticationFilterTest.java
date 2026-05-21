@@ -7,7 +7,6 @@ import static org.mockito.Mockito.*;
 import com.hongik.benppang.domain.user.domain.Role;
 import com.hongik.benppang.domain.user.domain.VerificationStatus;
 import com.hongik.benppang.global.exception.CustomException;
-import com.hongik.benppang.global.exception.ErrorCode;
 import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -126,29 +125,6 @@ class JwtAuthenticationFilterTest {
             assertThat(request.getAttribute("authErrorCode")).isEqualTo(AUTH_INVALID_TOKEN);
             assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
             verify(chain).doFilter(request, response);
-        }
-    }
-
-    @Nested
-    class AUTH_ERROR_ATTRIBUTE_상수 {
-
-        @Test
-        void 외부에서_attribute_이름을_참조할_수_있도록_공개되어_있다() {
-            assertThat(JwtAuthenticationFilter.AUTH_ERROR_CODE_ATTRIBUTE).isInstanceOf(String.class);
-        }
-
-        @Test
-        void 설정된_attribute는_ErrorCode_타입이다() throws Exception {
-            String token = "x";
-            when(jwtService.parse(token)).thenThrow(CustomException.from(AUTH_INVALID_TOKEN));
-            MockHttpServletRequest request = new MockHttpServletRequest();
-            request.addHeader("Authorization", "Bearer " + token);
-            FilterChain chain = mock(FilterChain.class);
-
-            filter.doFilter(request, new MockHttpServletResponse(), chain);
-
-            Object attr = request.getAttribute(JwtAuthenticationFilter.AUTH_ERROR_CODE_ATTRIBUTE);
-            assertThat(attr).isInstanceOf(ErrorCode.class);
         }
     }
 }

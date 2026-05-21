@@ -18,14 +18,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class LikeController {
 
     @Operation(summary = "게시글 좋아요")
-    @PreAuthorize("hasAuthority('APPROVED')")
+    @PreAuthorize("hasAuthority('APPROVED') or hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<LikeCreateResponse> like(@PathVariable Long postId) {
         return ResponseEntity.status(HttpStatus.CREATED).body(LikeCreateResponse.of(1L));
     }
 
     @Operation(summary = "게시글 좋아요 취소")
-    @PreAuthorize("hasAuthority('APPROVED')")
+    @PreAuthorize("hasAuthority('APPROVED') or hasRole('ADMIN')")
     @DeleteMapping
     public ResponseEntity<Void> unlike(@PathVariable Long postId) {
         return ResponseEntity.noContent().build();

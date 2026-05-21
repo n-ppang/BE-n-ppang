@@ -47,7 +47,7 @@ public class PostController {
     }
 
     @Operation(summary = "구매 게시글 생성")
-    @PreAuthorize("hasAuthority('APPROVED')")
+    @PreAuthorize("hasAuthority('APPROVED') or hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<PostCreateResponse> createPost(@Valid @RequestBody PostCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(PostCreateResponse.of(1L));
@@ -72,21 +72,21 @@ public class PostController {
     }
 
     @Operation(summary = "구매 게시글 수정")
-    @PreAuthorize("hasAuthority('APPROVED')")
+    @PreAuthorize("hasAuthority('APPROVED') or hasRole('ADMIN')")
     @PutMapping("/{postId}")
     public ResponseEntity<Void> updatePost(@PathVariable Long postId, @Valid @RequestBody PostUpdateRequest request) {
         return ResponseEntity.ok().build();
     }
 
     @Operation(summary = "구매 게시글 삭제")
-    @PreAuthorize("hasAuthority('APPROVED')")
+    @PreAuthorize("hasAuthority('APPROVED') or hasRole('ADMIN')")
     @DeleteMapping("/{postId}")
     public ResponseEntity<Void> deletePost(@PathVariable Long postId) {
         return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "공동구매 수동 마감 처리")
-    @PreAuthorize("hasAuthority('APPROVED')")
+    @PreAuthorize("hasAuthority('APPROVED') or hasRole('ADMIN')")
     @PostMapping("/{postId}/close")
     public ResponseEntity<Void> closePost(@PathVariable Long postId, @Valid @RequestBody PostCloseRequest request) {
         return ResponseEntity.ok().build();

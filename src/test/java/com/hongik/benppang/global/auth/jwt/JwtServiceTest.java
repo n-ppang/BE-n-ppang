@@ -129,6 +129,26 @@ class JwtServiceTest extends BaseIntegrationTest {
                     .extracting("errorCode")
                     .isEqualTo(AUTH_INVALID_TOKEN);
         }
+
+        @Test
+        void role_claim이_없는_토큰이면_AUTH_INVALID_TOKEN_예외가_발생한다() {
+            String token = buildTokenWithoutClaim("role");
+
+            assertThatThrownBy(() -> jwtService.parse(token))
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(AUTH_INVALID_TOKEN);
+        }
+
+        @Test
+        void verificationStatus_claim이_없는_토큰이면_AUTH_INVALID_TOKEN_예외가_발생한다() {
+            String token = buildTokenWithoutClaim("verificationStatus");
+
+            assertThatThrownBy(() -> jwtService.parse(token))
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(AUTH_INVALID_TOKEN);
+        }
     }
 
     private Jws<Claims> parse(String token) {
@@ -147,6 +167,19 @@ class JwtServiceTest extends BaseIntegrationTest {
                 .expiration(past)
                 .signWith(key)
                 .compact();
+    }
+
+    private String buildTokenWithoutClaim(String claimToOmit) {
+        SecretKey key = Keys.hmacShaKeyFor(jwtProperty.getSecret().getBytes(StandardCharsets.UTF_8));
+        Date now = new Date();
+        var builder = Jwts.builder().subject("1").issuedAt(now).expiration(new Date(now.getTime() + 60_000L));
+        if (!"role".equals(claimToOmit)) {
+            builder.claim("role", Role.ROLE_USER.name());
+        }
+        if (!"verificationStatus".equals(claimToOmit)) {
+            builder.claim("verificationStatus", VerificationStatus.PENDING.name());
+        }
+        return builder.signWith(key).compact();
     }
 
     private String buildTokenWithForeignKey() {

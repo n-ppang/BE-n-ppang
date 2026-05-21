@@ -32,7 +32,7 @@ public class CommentController {
     }
 
     @Operation(summary = "댓글 작성")
-    @PreAuthorize("hasAuthority('APPROVED')")
+    @PreAuthorize("hasAuthority('APPROVED') or hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<CommentCreateResponse> createComment(
             @PathVariable Long postId, @Valid @RequestBody CommentCreateRequest request) {

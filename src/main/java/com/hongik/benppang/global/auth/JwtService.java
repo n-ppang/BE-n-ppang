@@ -51,10 +51,16 @@ public class JwtService {
                     .parseSignedClaims(token)
                     .getPayload();
 
-            Long userId = Long.parseLong(claims.getSubject());
-            Role role = Role.valueOf(claims.get("role", String.class));
-            VerificationStatus verificationStatus =
-                    VerificationStatus.valueOf(claims.get("verificationStatus", String.class));
+            String subject = claims.getSubject();
+            String roleClaim = claims.get("role", String.class);
+            String verificationStatusClaim = claims.get("verificationStatus", String.class);
+            if (subject == null || roleClaim == null || verificationStatusClaim == null) {
+                throw CustomException.from(AUTH_INVALID_TOKEN);
+            }
+
+            Long userId = Long.parseLong(subject);
+            Role role = Role.valueOf(roleClaim);
+            VerificationStatus verificationStatus = VerificationStatus.valueOf(verificationStatusClaim);
             return new JwtClaims(userId, role, verificationStatus);
         } catch (ExpiredJwtException
                 | SecurityException
