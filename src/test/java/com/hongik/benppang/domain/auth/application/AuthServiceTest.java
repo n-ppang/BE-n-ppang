@@ -147,6 +147,7 @@ class AuthServiceTest extends BaseIntegrationTest {
             Claims claims = parseClaims(response.accessToken());
             assertThat(claims.getSubject()).isEqualTo(signed.userId().toString());
             assertThat(claims.get("role", String.class)).isEqualTo("ROLE_USER");
+            assertThat(claims.get("verificationStatus", String.class)).isEqualTo("PENDING");
         }
 
         @Test

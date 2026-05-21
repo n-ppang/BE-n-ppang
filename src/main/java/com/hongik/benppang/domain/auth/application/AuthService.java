@@ -46,7 +46,8 @@ public class AuthService {
                 encodedPassword);
         User saved = userRepository.save(user);
 
-        String accessToken = jwtService.createAccessToken(saved.getId(), saved.getRole());
+        String accessToken =
+                jwtService.createAccessToken(saved.getId(), saved.getRole(), saved.getVerificationStatus());
         return AuthSignupResponse.of(saved.getId(), accessToken);
     }
 
@@ -72,7 +73,7 @@ public class AuthService {
             throw CustomException.from(AUTH_INVALID_PASSWORD);
         }
 
-        String accessToken = jwtService.createAccessToken(user.getId(), user.getRole());
+        String accessToken = jwtService.createAccessToken(user.getId(), user.getRole(), user.getVerificationStatus());
         return AuthLoginResponse.of(accessToken);
     }
 }

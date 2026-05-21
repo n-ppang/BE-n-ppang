@@ -1,9 +1,18 @@
 package com.hongik.benppang.global.auth;
 
+import static com.hongik.benppang.global.exception.ErrorCode.*;
+
 import com.hongik.benppang.domain.user.domain.Role;
+import com.hongik.benppang.domain.user.domain.VerificationStatus;
+import com.hongik.benppang.global.exception.CustomException;
 import com.hongik.benppang.global.property.JwtProperty;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.MalformedJwtException;
+import io.jsonwebtoken.UnsupportedJwtException;
 import io.jsonwebtoken.security.Keys;
+import io.jsonwebtoken.security.SecurityException;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import javax.crypto.SecretKey;
@@ -20,16 +29,39 @@ public class JwtService {
         this.expirationSeconds = jwtProperty.getExpirationSeconds();
     }
 
-    public String createAccessToken(Long userId, Role role) {
+    public String createAccessToken(Long userId, Role role, VerificationStatus verificationStatus) {
         Date now = new Date();
         Date expiresAt = new Date(now.getTime() + expirationSeconds * 1_000L);
 
         return Jwts.builder()
                 .subject(userId.toString())
                 .claim("role", role.name())
+                .claim("verificationStatus", verificationStatus.name())
                 .issuedAt(now)
                 .expiration(expiresAt)
                 .signWith(signingKey)
                 .compact();
+    }
+
+    public JwtClaims parse(String token) {
+        try {
+            Claims claims = Jwts.parser()
+                    .verifyWith(signingKey)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
+
+            Long userId = Long.parseLong(claims.getSubject());
+            Role role = Role.valueOf(claims.get("role", String.class));
+            VerificationStatus verificationStatus =
+                    VerificationStatus.valueOf(claims.get("verificationStatus", String.class));
+            return new JwtClaims(userId, role, verificationStatus);
+        } catch (ExpiredJwtException
+                | SecurityException
+                | MalformedJwtException
+                | UnsupportedJwtException
+                | IllegalArgumentException e) {
+            throw CustomException.from(AUTH_INVALID_TOKEN);
+        }
     }
 }
