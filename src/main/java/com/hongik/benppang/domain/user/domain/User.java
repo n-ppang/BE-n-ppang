@@ -88,11 +88,8 @@ public class User extends BaseEntity {
                 VerificationStatus.PENDING);
     }
 
-    public void changeNickname(String newNickname) {
-        this.nickname = newNickname;
-    }
-
-    public void changePassword(String newEncodedPassword) {
+    public void update(String nickname, String newEncodedPassword) {
+        this.nickname = nickname;
         this.password = newEncodedPassword;
     }
 

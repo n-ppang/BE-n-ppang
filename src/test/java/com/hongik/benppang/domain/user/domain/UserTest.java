@@ -46,29 +46,17 @@ class UserTest {
     }
 
     @Nested
-    class 닉네임을_변경할_때 {
+    class 정보를_수정할_때 {
 
         @Test
-        void changeNickname을_호출하면_닉네임이_새_값으로_바뀐다() {
+        void update를_호출하면_nickname과_password가_전달된_값으로_바뀐다() {
             User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
             String newNickname = "새로운닉네임";
-
-            user.changeNickname(newNickname);
-
-            assertThat(user.getNickname()).isEqualTo(newNickname);
-        }
-    }
-
-    @Nested
-    class 비밀번호를_변경할_때 {
-
-        @Test
-        void changePassword를_호출하면_password가_새로_전달된_인코딩_값으로_바뀐다() {
-            User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
             String newEncodedPassword = "{bcrypt}new-encoded-password-value";
 
-            user.changePassword(newEncodedPassword);
+            user.update(newNickname, newEncodedPassword);
 
+            assertThat(user.getNickname()).isEqualTo(newNickname);
             assertThat(user.getPassword()).isEqualTo(newEncodedPassword);
         }
     }
