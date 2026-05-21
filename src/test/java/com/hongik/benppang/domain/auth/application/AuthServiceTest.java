@@ -1,6 +1,7 @@
 package com.hongik.benppang.domain.auth.application;
 
 import static com.hongik.benppang.constant.TestUserConstant.*;
+import static com.hongik.benppang.global.exception.ErrorCode.*;
 import static org.assertj.core.api.Assertions.*;
 
 import com.hongik.benppang.domain.auth.dto.request.AuthCheckNicknameRequest;
@@ -15,7 +16,6 @@ import com.hongik.benppang.domain.user.dao.UserRepository;
 import com.hongik.benppang.domain.user.domain.User;
 import com.hongik.benppang.global.auth.jwt.JwtProperty;
 import com.hongik.benppang.global.exception.CustomException;
-import com.hongik.benppang.global.exception.ErrorCode;
 import com.hongik.benppang.helper.BaseIntegrationTest;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -25,6 +25,7 @@ import javax.crypto.SecretKey;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 class AuthServiceTest extends BaseIntegrationTest {
@@ -78,7 +79,7 @@ class AuthServiceTest extends BaseIntegrationTest {
             assertThatThrownBy(() -> authService.signup(duplicateStudentId))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
-                    .isEqualTo(ErrorCode.USER_STUDENT_ID_DUPLICATED);
+                    .isEqualTo(USER_STUDENT_ID_DUPLICATED);
         }
 
         @Test
@@ -90,7 +91,16 @@ class AuthServiceTest extends BaseIntegrationTest {
             assertThatThrownBy(() -> authService.signup(duplicateNickname))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
-                    .isEqualTo(ErrorCode.USER_NICKNAME_DUPLICATED);
+                    .isEqualTo(USER_NICKNAME_DUPLICATED);
+        }
+
+        @Test
+        void 동시성으로_unique_제약을_위반하면_DataIntegrityViolationException이_전파되어_핸들러가_409로_매핑한다() {
+            authService.signup(signupRequest());
+            User duplicateUser = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, "다른닉네임", ENCODED_PASSWORD);
+
+            assertThatThrownBy(() -> userRepository.saveAndFlush(duplicateUser))
+                    .isInstanceOf(DataIntegrityViolationException.class);
         }
     }
 
@@ -154,7 +164,7 @@ class AuthServiceTest extends BaseIntegrationTest {
             assertThatThrownBy(() -> authService.login(new AuthLoginRequest("C000000", PLAIN_PASSWORD)))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
-                    .isEqualTo(ErrorCode.USER_NOT_FOUND);
+                    .isEqualTo(USER_NOT_FOUND);
         }
 
         @Test
@@ -164,7 +174,7 @@ class AuthServiceTest extends BaseIntegrationTest {
             assertThatThrownBy(() -> authService.login(new AuthLoginRequest(STUDENT_ID, "wrongPassword!")))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
-                    .isEqualTo(ErrorCode.AUTH_INVALID_PASSWORD);
+                    .isEqualTo(AUTH_INVALID_PASSWORD);
         }
     }
 

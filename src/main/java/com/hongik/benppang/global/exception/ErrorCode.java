@@ -19,6 +19,7 @@ public enum ErrorCode {
     USER_NOT_FOUND(NOT_FOUND, "사용자를 찾을 수 없습니다."),
     USER_STUDENT_ID_DUPLICATED(CONFLICT, "이미 사용 중인 학번입니다."),
     USER_NICKNAME_DUPLICATED(CONFLICT, "이미 사용 중인 닉네임입니다."),
+    USER_DUPLICATED(CONFLICT, "이미 사용 중인 회원 정보입니다."),
 
     AUTH_INVALID_PASSWORD(UNAUTHORIZED, "비밀번호가 일치하지 않습니다.");
 

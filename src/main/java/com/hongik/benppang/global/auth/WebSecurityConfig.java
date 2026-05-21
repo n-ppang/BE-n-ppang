@@ -4,7 +4,6 @@ import static com.hongik.benppang.global.auth.UrlConstant.ALLOWED_ORIGIN_PATTERN
 import static com.hongik.benppang.global.auth.UrlConstant.SWAGGER_URLS;
 import static org.springframework.security.config.Customizer.withDefaults;
 
-import com.hongik.benppang.global.auth.jwt.JwtProperty;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -28,7 +27,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
-@EnableConfigurationProperties({BasicAuthProperty.class, JwtProperty.class})
+@EnableConfigurationProperties(BasicAuthProperty.class)
 public class WebSecurityConfig {
 
     private final BasicAuthProperty basicAuthProperty;
