@@ -1,0 +1,26 @@
+package com.hongik.benppang.domain.verification.api;
+
+import com.hongik.benppang.domain.verification.dto.request.VerificationRequest;
+import com.hongik.benppang.domain.verification.dto.response.VerificationResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@Tag(name = "Verification", description = "기숙사 인증 API (유저용)")
+@RestController
+@RequestMapping("/verifications")
+public class VerificationController {
+
+    @Operation(summary = "기숙사 인증 요청")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping
+    public VerificationResponse requestVerification(@Valid @RequestBody VerificationRequest request) {
+        return VerificationResponse.of(1L);
+    }
+}

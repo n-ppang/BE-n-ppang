@@ -1,6 +1,6 @@
-package com.hongik.benppang.domain.admin.api;
+package com.hongik.benppang.domain.verification.api;
 
-import com.hongik.benppang.domain.admin.dto.request.AdminVerificationRejectRequest;
+import com.hongik.benppang.domain.verification.dto.request.VerificationRejectRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -10,17 +10,17 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "Admin", description = "관리자 API (기숙사 인증 승인/거절)")
+@Tag(name = "Admin Verification", description = "기숙사 인증 API (어드민용)")
 @RestController
-@RequestMapping("/admin")
-public class AdminController {
+@RequestMapping("/admin/verifications")
+public class AdminVerificationController {
 
     @Operation(summary = "기숙사 인증 요청 승인 처리")
-    @PostMapping("/verifications/{verificationId}/approve")
+    @PostMapping("/{verificationId}/approve")
     public void approveVerification(@PathVariable Long verificationId) {}
 
     @Operation(summary = "기숙사 인증 요청 거절 처리")
-    @PostMapping("/verifications/{verificationId}/reject")
+    @PostMapping("/{verificationId}/reject")
     public void rejectVerification(
-            @PathVariable Long verificationId, @Valid @RequestBody AdminVerificationRejectRequest request) {}
+            @PathVariable Long verificationId, @Valid @RequestBody VerificationRejectRequest request) {}
 }
