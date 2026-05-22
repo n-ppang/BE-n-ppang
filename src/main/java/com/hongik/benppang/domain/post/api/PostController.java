@@ -14,7 +14,6 @@ import java.util.List;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -47,7 +46,6 @@ public class PostController {
     }
 
     @Operation(summary = "구매 게시글 생성")
-    @PreAuthorize("hasAuthority('APPROVED') or hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<PostCreateResponse> createPost(@Valid @RequestBody PostCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(PostCreateResponse.of(1L));
@@ -72,21 +70,18 @@ public class PostController {
     }
 
     @Operation(summary = "구매 게시글 수정")
-    @PreAuthorize("hasAuthority('APPROVED') or hasRole('ADMIN')")
     @PutMapping("/{postId}")
     public ResponseEntity<Void> updatePost(@PathVariable Long postId, @Valid @RequestBody PostUpdateRequest request) {
         return ResponseEntity.ok().build();
     }
 
     @Operation(summary = "구매 게시글 삭제")
-    @PreAuthorize("hasAuthority('APPROVED') or hasRole('ADMIN')")
     @DeleteMapping("/{postId}")
     public ResponseEntity<Void> deletePost(@PathVariable Long postId) {
         return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "공동구매 수동 마감 처리")
-    @PreAuthorize("hasAuthority('APPROVED') or hasRole('ADMIN')")
     @PostMapping("/{postId}/close")
     public ResponseEntity<Void> closePost(@PathVariable Long postId, @Valid @RequestBody PostCloseRequest request) {
         return ResponseEntity.ok().build();

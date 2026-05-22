@@ -6,6 +6,10 @@ import static org.mockito.Mockito.*;
 
 import com.hongik.benppang.domain.user.domain.Role;
 import com.hongik.benppang.domain.user.domain.VerificationStatus;
+import com.hongik.benppang.global.auth.jwt.JwtAuthenticationFilter;
+import com.hongik.benppang.global.auth.jwt.JwtClaims;
+import com.hongik.benppang.global.auth.jwt.JwtService;
+import com.hongik.benppang.global.auth.security.PrincipalDetails;
 import com.hongik.benppang.global.exception.CustomException;
 import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.AfterEach;

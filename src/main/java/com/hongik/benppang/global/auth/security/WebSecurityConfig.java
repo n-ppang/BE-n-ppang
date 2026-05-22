@@ -1,18 +1,20 @@
-package com.hongik.benppang.global.auth;
+package com.hongik.benppang.global.auth.security;
 
-import static com.hongik.benppang.global.auth.UrlConstant.ALLOWED_ORIGIN_PATTERNS;
-import static com.hongik.benppang.global.auth.UrlConstant.SWAGGER_URLS;
+import static com.hongik.benppang.global.auth.security.UrlConstant.ALLOWED_ORIGIN_PATTERNS;
+import static com.hongik.benppang.global.auth.security.UrlConstant.SWAGGER_URLS;
+import static org.springframework.http.HttpMethod.DELETE;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
+import static org.springframework.http.HttpMethod.PUT;
 import static org.springframework.security.config.Customizer.withDefaults;
 
+import com.hongik.benppang.global.auth.jwt.JwtAuthenticationFilter;
 import com.hongik.benppang.global.property.BasicAuthProperty;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -30,9 +32,11 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity
 @RequiredArgsConstructor
 public class WebSecurityConfig {
+
+    private static final String AUTHORITY_APPROVED = "APPROVED";
+    private static final String AUTHORITY_ROLE_ADMIN = "ROLE_ADMIN";
 
     private final BasicAuthProperty basicAuthProperty;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -69,16 +73,28 @@ public class WebSecurityConfig {
         defaultFilterChain(http);
 
         http.authorizeHttpRequests(authorize -> authorize
+                // 비인증 사용자 허용
                 .requestMatchers(POST, "/auth/signup", "/auth/login", "/auth/check-student-id", "/auth/check-nickname")
                 .permitAll()
-                .requestMatchers(GET, "/posts")
+                .requestMatchers(GET, "/posts", "/posts/{postId}", "/posts/{postId}/comments")
                 .permitAll()
-                .requestMatchers(GET, "/posts/{postId}")
-                .permitAll()
-                .requestMatchers(GET, "/posts/{postId}/comments")
-                .permitAll()
+                // 관리자 전용
                 .requestMatchers("/admin/**")
                 .hasRole("ADMIN")
+                // 인증 완료(APPROVED) 또는 관리자만 가능 — 마켓플레이스 행동
+                .requestMatchers(
+                        POST,
+                        "/posts",
+                        "/posts/{postId}/close",
+                        "/posts/{postId}/comments",
+                        "/posts/{postId}/likes",
+                        "/posts/{postId}/participations")
+                .hasAnyAuthority(AUTHORITY_APPROVED, AUTHORITY_ROLE_ADMIN)
+                .requestMatchers(PUT, "/posts/{postId}")
+                .hasAnyAuthority(AUTHORITY_APPROVED, AUTHORITY_ROLE_ADMIN)
+                .requestMatchers(DELETE, "/posts/{postId}", "/posts/{postId}/likes", "/posts/{postId}/participations")
+                .hasAnyAuthority(AUTHORITY_APPROVED, AUTHORITY_ROLE_ADMIN)
+                // 그 외 모든 요청은 로그인만 되어 있으면 가능 (인증 상태 무관)
                 .anyRequest()
                 .authenticated());
 

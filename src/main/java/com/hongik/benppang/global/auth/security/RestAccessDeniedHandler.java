@@ -1,4 +1,4 @@
-package com.hongik.benppang.global.auth;
+package com.hongik.benppang.global.auth.security;
 
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 

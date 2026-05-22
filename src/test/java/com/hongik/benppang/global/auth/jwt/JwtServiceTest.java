@@ -5,8 +5,6 @@ import static org.assertj.core.api.Assertions.*;
 
 import com.hongik.benppang.domain.user.domain.Role;
 import com.hongik.benppang.domain.user.domain.VerificationStatus;
-import com.hongik.benppang.global.auth.JwtClaims;
-import com.hongik.benppang.global.auth.JwtService;
 import com.hongik.benppang.global.exception.CustomException;
 import com.hongik.benppang.global.property.JwtProperty;
 import com.hongik.benppang.helper.BaseIntegrationTest;

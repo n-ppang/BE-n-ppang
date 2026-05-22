@@ -1,7 +1,8 @@
-package com.hongik.benppang.global.auth;
+package com.hongik.benppang.global.auth.security;
 
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 
+import com.hongik.benppang.global.auth.jwt.JwtAuthenticationFilter;
 import com.hongik.benppang.global.exception.ErrorCode;
 import com.hongik.benppang.global.exception.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;

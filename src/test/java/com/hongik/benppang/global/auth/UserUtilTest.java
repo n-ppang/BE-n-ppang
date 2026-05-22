@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.*;
 
 import com.hongik.benppang.domain.user.domain.Role;
 import com.hongik.benppang.domain.user.domain.VerificationStatus;
+import com.hongik.benppang.global.auth.security.PrincipalDetails;
 import com.hongik.benppang.global.exception.CustomException;
+import com.hongik.benppang.global.util.UserUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -21,36 +23,16 @@ class UserUtilTest {
         SecurityContextHolder.clearContext();
     }
 
+    private final UserUtil userUtil = new UserUtil();
+
     @Nested
     class Principal이_PrincipalDetails일_때 {
-
-        @Test
-        void getCurrentUserId는_userId를_반환한다() {
-            Long userId = 42L;
-            setAuthenticatedPrincipal(userId, Role.ROLE_USER, VerificationStatus.APPROVED);
-
-            assertThat(UserUtil.getCurrentUserId()).isEqualTo(userId);
-        }
-
-        @Test
-        void getCurrentRole은_role을_반환한다() {
-            setAuthenticatedPrincipal(1L, Role.ROLE_ADMIN, VerificationStatus.APPROVED);
-
-            assertThat(UserUtil.getCurrentRole()).isEqualTo(Role.ROLE_ADMIN);
-        }
-
-        @Test
-        void getCurrentVerificationStatus는_verificationStatus를_반환한다() {
-            setAuthenticatedPrincipal(1L, Role.ROLE_USER, VerificationStatus.PENDING);
-
-            assertThat(UserUtil.getCurrentVerificationStatus()).isEqualTo(VerificationStatus.PENDING);
-        }
 
         @Test
         void getCurrent는_PrincipalDetails를_반환한다() {
             setAuthenticatedPrincipal(7L, Role.ROLE_USER, VerificationStatus.APPROVED);
 
-            PrincipalDetails current = UserUtil.getCurrent();
+            PrincipalDetails current = userUtil.getCurrentUser();
 
             assertThat(current.getUserId()).isEqualTo(7L);
             assertThat(current.getRole()).isEqualTo(Role.ROLE_USER);
@@ -65,7 +47,7 @@ class UserUtilTest {
         void Authentication이_null이면_AUTH_UNAUTHENTICATED_예외가_발생한다() {
             SecurityContextHolder.clearContext();
 
-            assertThatThrownBy(UserUtil::getCurrentUserId)
+            assertThatThrownBy(userUtil::getCurrentUser)
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
                     .isEqualTo(AUTH_UNAUTHENTICATED);
@@ -77,7 +59,7 @@ class UserUtilTest {
                     .setAuthentication(new AnonymousAuthenticationToken(
                             "key", "anonymousUser", java.util.List.of(new SimpleGrantedAuthority("ROLE_ANONYMOUS"))));
 
-            assertThatThrownBy(UserUtil::getCurrentUserId)
+            assertThatThrownBy(userUtil::getCurrentUser)
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
                     .isEqualTo(AUTH_UNAUTHENTICATED);

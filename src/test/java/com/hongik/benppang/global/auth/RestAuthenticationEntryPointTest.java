@@ -3,6 +3,8 @@ package com.hongik.benppang.global.auth;
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 import static org.assertj.core.api.Assertions.*;
 
+import com.hongik.benppang.global.auth.jwt.JwtAuthenticationFilter;
+import com.hongik.benppang.global.auth.security.RestAuthenticationEntryPoint;
 import com.hongik.benppang.global.exception.ErrorResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.*;
 
 import com.hongik.benppang.domain.user.domain.Role;
 import com.hongik.benppang.domain.user.domain.VerificationStatus;
+import com.hongik.benppang.global.auth.security.PrincipalDetails;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.GrantedAuthority;
 

@@ -1,4 +1,4 @@
-package com.hongik.benppang.global.auth;
+package com.hongik.benppang.global.auth.security;
 
 import com.hongik.benppang.domain.user.domain.Role;
 import com.hongik.benppang.domain.user.domain.VerificationStatus;
@@ -11,12 +11,16 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 @Getter
-@RequiredArgsConstructor(staticName = "of")
+@RequiredArgsConstructor
 public class PrincipalDetails implements UserDetails {
 
     private final Long userId;
     private final Role role;
     private final VerificationStatus verificationStatus;
+
+    public static PrincipalDetails of(Long userId, Role role, VerificationStatus verificationStatus) {
+        return new PrincipalDetails(userId, role, verificationStatus);
+    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
