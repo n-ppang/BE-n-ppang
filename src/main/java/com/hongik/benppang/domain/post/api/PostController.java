@@ -1,16 +1,17 @@
 package com.hongik.benppang.domain.post.api;
 
+import com.hongik.benppang.domain.post.application.PostService;
 import com.hongik.benppang.domain.post.dto.request.PostCloseRequest;
 import com.hongik.benppang.domain.post.dto.request.PostCreateRequest;
 import com.hongik.benppang.domain.post.dto.request.PostUpdateRequest;
 import com.hongik.benppang.domain.post.dto.response.PostCreateResponse;
 import com.hongik.benppang.domain.post.dto.response.PostDetailResponse;
 import com.hongik.benppang.domain.post.dto.response.PostListResponse;
+import com.hongik.benppang.global.auth.util.UserUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import java.time.LocalDateTime;
-import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,64 +27,52 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Post", description = "공동구매 게시글 API")
 @RestController
 @RequestMapping("/posts")
+@RequiredArgsConstructor
 public class PostController {
+
+    private final PostService postService;
+    private final UserUtil userUtil;
 
     @Operation(summary = "진행 중인 구매 목록 조회")
     @GetMapping
     public ResponseEntity<PostListResponse> getPosts(Pageable pageable) {
-        PostListResponse.Item item = new PostListResponse.Item(
-                1L,
-                "햇반 24개입 공동구매",
-                "https://s3.url/hetbahn.jpg",
-                24000L,
-                8000L,
-                3,
-                4,
-                5,
-                "IN_PROGRESS",
-                LocalDateTime.parse("2026-05-13T12:00:00"));
-        return ResponseEntity.ok(PostListResponse.of(List.of(item), 0, 5, 100L));
+        return ResponseEntity.ok(postService.getPosts(pageable));
     }
 
     @Operation(summary = "구매 게시글 생성")
     @PostMapping
     public ResponseEntity<PostCreateResponse> createPost(@Valid @RequestBody PostCreateRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(PostCreateResponse.of(1L));
+        Long authorId = userUtil.getCurrentUser().getUserId();
+        return ResponseEntity.status(HttpStatus.CREATED).body(postService.createPost(request, authorId));
     }
 
     @Operation(summary = "구매 게시글 상세 조회")
     @GetMapping("/{postId}")
     public ResponseEntity<PostDetailResponse> getPost(@PathVariable Long postId) {
-        PostDetailResponse.Author author = new PostDetailResponse.Author(1L, "길동쓰", "101호");
-        return ResponseEntity.ok(PostDetailResponse.of(
-                1L,
-                "햇반 24개입 공동구매",
-                "같이 구매해서 나눌 분 찾습니다.",
-                "https://s3.url/hetbahn.jpg",
-                24000L,
-                8000L,
-                3,
-                4,
-                "IN_PROGRESS",
-                author,
-                LocalDateTime.parse("2026-05-13T12:00:00")));
+        return ResponseEntity.ok(postService.getPost(postId));
     }
 
     @Operation(summary = "구매 게시글 수정")
     @PutMapping("/{postId}")
     public ResponseEntity<Void> updatePost(@PathVariable Long postId, @Valid @RequestBody PostUpdateRequest request) {
+        Long userId = userUtil.getCurrentUser().getUserId();
+        postService.updatePost(postId, request, userId);
         return ResponseEntity.ok().build();
     }
 
     @Operation(summary = "구매 게시글 삭제")
     @DeleteMapping("/{postId}")
     public ResponseEntity<Void> deletePost(@PathVariable Long postId) {
+        Long userId = userUtil.getCurrentUser().getUserId();
+        postService.deletePost(postId, userId);
         return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "공동구매 수동 마감 처리")
     @PostMapping("/{postId}/close")
     public ResponseEntity<Void> closePost(@PathVariable Long postId, @Valid @RequestBody PostCloseRequest request) {
+        Long userId = userUtil.getCurrentUser().getUserId();
+        postService.closePost(postId, request, userId);
         return ResponseEntity.ok().build();
     }
 }
