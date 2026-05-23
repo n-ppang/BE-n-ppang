@@ -177,6 +177,90 @@ class PostTest {
     }
 
     @Nested
+    class 참여_인원을_증가시킬_때 {
+
+        @Test
+        void 마감_인원_미만이면_currentParticipants가_1_증가한다() {
+            Post post = Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, 3);
+
+            post.increaseParticipants();
+
+            assertThat(post.getCurrentParticipants()).isEqualTo(2);
+        }
+
+        @Test
+        void 이미_마감_인원에_도달했으면_POST_MAX_PARTICIPANTS_REACHED_예외가_발생한다() {
+            Post post = Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, 2);
+            post.increaseParticipants();
+
+            assertThatThrownBy(post::increaseParticipants)
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(POST_MAX_PARTICIPANTS_REACHED);
+        }
+
+        @Test
+        void 마감된_게시글이면_POST_ALREADY_CLOSED_예외가_발생한다() {
+            Post post =
+                    Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            post.close(OPEN_CHAT_LINK);
+
+            assertThatThrownBy(post::increaseParticipants)
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(POST_ALREADY_CLOSED);
+        }
+    }
+
+    @Nested
+    class 참여_인원을_감소시킬_때 {
+
+        @Test
+        void 마감_상태가_아니면_currentParticipants가_1_감소한다() {
+            Post post =
+                    Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            post.increaseParticipants();
+
+            post.decreaseParticipants();
+
+            assertThat(post.getCurrentParticipants()).isEqualTo(1);
+        }
+
+        @Test
+        void 마감된_게시글이면_POST_ALREADY_CLOSED_예외가_발생한다() {
+            Post post =
+                    Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            post.increaseParticipants();
+            post.close(OPEN_CHAT_LINK);
+
+            assertThatThrownBy(post::decreaseParticipants)
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(POST_ALREADY_CLOSED);
+        }
+    }
+
+    @Nested
+    class 작성자_여부를_확인할_때 {
+
+        @Test
+        void 같은_userId면_true를_반환한다() {
+            Post post =
+                    Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+
+            assertThat(post.isAuthor(AUTHOR_ID)).isTrue();
+        }
+
+        @Test
+        void 다른_userId면_false를_반환한다() {
+            Post post =
+                    Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+
+            assertThat(post.isAuthor(999L)).isFalse();
+        }
+    }
+
+    @Nested
     class 인당_가격을_계산할_때 {
 
         @Test
