@@ -1,13 +1,12 @@
-package com.hongik.benppang.global.auth;
+package com.hongik.benppang.global.auth.util;
 
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 import static org.assertj.core.api.Assertions.*;
 
 import com.hongik.benppang.domain.user.domain.Role;
 import com.hongik.benppang.domain.user.domain.VerificationStatus;
-import com.hongik.benppang.global.auth.security.PrincipalDetails;
+import com.hongik.benppang.global.auth.dto.PrincipalDetails;
 import com.hongik.benppang.global.exception.CustomException;
-import com.hongik.benppang.global.util.UserUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

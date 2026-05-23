@@ -8,10 +8,10 @@ import static org.springframework.security.config.Customizer.withDefaults;
 
 import com.hongik.benppang.global.auth.filter.JwtAuthenticationFilter;
 import com.hongik.benppang.global.auth.filter.JwtExceptionFilter;
-import com.hongik.benppang.global.auth.security.JwtService;
-import com.hongik.benppang.global.property.BasicAuthProperty;
+import com.hongik.benppang.global.auth.util.JwtUtil;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -34,6 +34,7 @@ import tools.jackson.databind.ObjectMapper;
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
+@EnableConfigurationProperties({BasicAuthProperty.class, JwtProperty.class})
 public class WebSecurityConfig {
 
     private static final String AUTHORITY_APPROVED = "APPROVED";
@@ -43,7 +44,7 @@ public class WebSecurityConfig {
     private final RestAuthenticationEntryPoint restAuthenticationEntryPoint;
     private final RestAccessDeniedHandler restAccessDeniedHandler;
     private final ObjectMapper objectMapper;
-    private final JwtService jwtService;
+    private final JwtUtil jwtUtil;
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
@@ -92,9 +93,7 @@ public class WebSecurityConfig {
                 .anyRequest()
                 .hasAnyAuthority(AUTHORITY_APPROVED, AUTHORITY_ROLE_ADMIN));
 
-        // 등록 순서: JwtExceptionFilter → JwtAuthenticationFilter → ... → UsernamePasswordAuthenticationFilter
-        // JwtExceptionFilter 가 먼저 와야 그 안의 try-catch 가 JwtAuthenticationFilter 에서 발생한 예외를 잡을 수 있다.
-        http.addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
+        http.addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
         http.addFilterBefore(new JwtExceptionFilter(objectMapper), JwtAuthenticationFilter.class);
 
         http.exceptionHandling(eh ->

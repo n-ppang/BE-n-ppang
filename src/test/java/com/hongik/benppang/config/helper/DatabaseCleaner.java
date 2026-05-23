@@ -1,4 +1,4 @@
-package com.hongik.benppang.helper;
+package com.hongik.benppang.config.helper;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.persistence.EntityManager;

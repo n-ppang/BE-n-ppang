@@ -1,9 +1,10 @@
 package com.hongik.benppang.domain.auth.application;
 
-import static com.hongik.benppang.constant.TestUserConstant.*;
+import static com.hongik.benppang.config.constant.TestUserConstant.*;
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 import static org.assertj.core.api.Assertions.*;
 
+import com.hongik.benppang.config.helper.BaseIntegrationTest;
 import com.hongik.benppang.domain.auth.dto.request.AuthCheckNicknameRequest;
 import com.hongik.benppang.domain.auth.dto.request.AuthCheckStudentIdRequest;
 import com.hongik.benppang.domain.auth.dto.request.AuthLoginRequest;
@@ -14,9 +15,8 @@ import com.hongik.benppang.domain.auth.dto.response.AuthLoginResponse;
 import com.hongik.benppang.domain.auth.dto.response.AuthSignupResponse;
 import com.hongik.benppang.domain.user.dao.UserRepository;
 import com.hongik.benppang.domain.user.domain.User;
+import com.hongik.benppang.global.auth.config.JwtProperty;
 import com.hongik.benppang.global.exception.CustomException;
-import com.hongik.benppang.global.property.JwtProperty;
-import com.hongik.benppang.helper.BaseIntegrationTest;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;

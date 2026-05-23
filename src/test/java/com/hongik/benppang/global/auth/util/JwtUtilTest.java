@@ -1,15 +1,14 @@
-package com.hongik.benppang.global.auth.filter;
+package com.hongik.benppang.global.auth.util;
 
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 import static org.assertj.core.api.Assertions.*;
 
+import com.hongik.benppang.config.helper.BaseIntegrationTest;
 import com.hongik.benppang.domain.user.domain.Role;
 import com.hongik.benppang.domain.user.domain.VerificationStatus;
-import com.hongik.benppang.global.auth.security.JwtService;
-import com.hongik.benppang.global.auth.security.PrincipalDetails;
+import com.hongik.benppang.global.auth.config.JwtProperty;
+import com.hongik.benppang.global.auth.dto.PrincipalDetails;
 import com.hongik.benppang.global.exception.CustomException;
-import com.hongik.benppang.global.property.JwtProperty;
-import com.hongik.benppang.helper.BaseIntegrationTest;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
@@ -21,10 +20,10 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-class JwtServiceTest extends BaseIntegrationTest {
+class JwtUtilTest extends BaseIntegrationTest {
 
     @Autowired
-    private JwtService jwtService;
+    private JwtUtil jwtUtil;
 
     @Autowired
     private JwtProperty jwtProperty;
@@ -36,7 +35,7 @@ class JwtServiceTest extends BaseIntegrationTest {
         void subject에_userId가_담긴다() {
             Long userId = 1L;
 
-            String token = jwtService.createAccessToken(userId, Role.ROLE_USER, VerificationStatus.PENDING);
+            String token = jwtUtil.createAccessToken(userId, Role.ROLE_USER, VerificationStatus.PENDING);
 
             Claims claims = parse(token).getPayload();
             assertThat(claims.getSubject()).isEqualTo(userId.toString());
@@ -44,7 +43,7 @@ class JwtServiceTest extends BaseIntegrationTest {
 
         @Test
         void role_claim이_그대로_담긴다() {
-            String token = jwtService.createAccessToken(1L, Role.ROLE_USER, VerificationStatus.PENDING);
+            String token = jwtUtil.createAccessToken(1L, Role.ROLE_USER, VerificationStatus.PENDING);
 
             Claims claims = parse(token).getPayload();
             assertThat(claims.get("role", String.class)).isEqualTo("ROLE_USER");
@@ -52,7 +51,7 @@ class JwtServiceTest extends BaseIntegrationTest {
 
         @Test
         void 관리자_role도_그대로_담긴다() {
-            String token = jwtService.createAccessToken(1L, Role.ROLE_ADMIN, VerificationStatus.PENDING);
+            String token = jwtUtil.createAccessToken(1L, Role.ROLE_ADMIN, VerificationStatus.PENDING);
 
             Claims claims = parse(token).getPayload();
             assertThat(claims.get("role", String.class)).isEqualTo("ROLE_ADMIN");
@@ -60,7 +59,7 @@ class JwtServiceTest extends BaseIntegrationTest {
 
         @Test
         void verificationStatus_claim이_그대로_담긴다() {
-            String token = jwtService.createAccessToken(1L, Role.ROLE_USER, VerificationStatus.APPROVED);
+            String token = jwtUtil.createAccessToken(1L, Role.ROLE_USER, VerificationStatus.APPROVED);
 
             Claims claims = parse(token).getPayload();
             assertThat(claims.get("verificationStatus", String.class)).isEqualTo("APPROVED");
@@ -68,7 +67,7 @@ class JwtServiceTest extends BaseIntegrationTest {
 
         @Test
         void 만료시각은_발급시각으로부터_설정된_시간_이후다() {
-            String token = jwtService.createAccessToken(1L, Role.ROLE_USER, VerificationStatus.PENDING);
+            String token = jwtUtil.createAccessToken(1L, Role.ROLE_USER, VerificationStatus.PENDING);
 
             Claims claims = parse(token).getPayload();
             long diffSeconds =
@@ -83,9 +82,9 @@ class JwtServiceTest extends BaseIntegrationTest {
         @Test
         void 정상_토큰이면_userId와_role과_verificationStatus가_담긴_PrincipalDetails를_반환한다() {
             Long userId = 7L;
-            String token = jwtService.createAccessToken(userId, Role.ROLE_ADMIN, VerificationStatus.APPROVED);
+            String token = jwtUtil.createAccessToken(userId, Role.ROLE_ADMIN, VerificationStatus.APPROVED);
 
-            PrincipalDetails principal = jwtService.parse(token);
+            PrincipalDetails principal = jwtUtil.parse(token);
 
             assertThat(principal.getUserId()).isEqualTo(userId);
             assertThat(principal.getRole()).isEqualTo(Role.ROLE_ADMIN);
@@ -96,7 +95,7 @@ class JwtServiceTest extends BaseIntegrationTest {
         void 만료된_토큰이면_AUTH_INVALID_TOKEN_예외가_발생한다() {
             String expiredToken = buildExpiredToken();
 
-            assertThatThrownBy(() -> jwtService.parse(expiredToken))
+            assertThatThrownBy(() -> jwtUtil.parse(expiredToken))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
                     .isEqualTo(AUTH_INVALID_TOKEN);
@@ -106,7 +105,7 @@ class JwtServiceTest extends BaseIntegrationTest {
         void 시그니처가_다른_토큰이면_AUTH_INVALID_TOKEN_예외가_발생한다() {
             String foreignKeyToken = buildTokenWithForeignKey();
 
-            assertThatThrownBy(() -> jwtService.parse(foreignKeyToken))
+            assertThatThrownBy(() -> jwtUtil.parse(foreignKeyToken))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
                     .isEqualTo(AUTH_INVALID_TOKEN);
@@ -116,7 +115,7 @@ class JwtServiceTest extends BaseIntegrationTest {
         void 형식이_잘못된_토큰이면_AUTH_INVALID_TOKEN_예외가_발생한다() {
             String malformed = "not.a.valid.jwt";
 
-            assertThatThrownBy(() -> jwtService.parse(malformed))
+            assertThatThrownBy(() -> jwtUtil.parse(malformed))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
                     .isEqualTo(AUTH_INVALID_TOKEN);
@@ -124,7 +123,7 @@ class JwtServiceTest extends BaseIntegrationTest {
 
         @Test
         void 빈_문자열이면_AUTH_INVALID_TOKEN_예외가_발생한다() {
-            assertThatThrownBy(() -> jwtService.parse(""))
+            assertThatThrownBy(() -> jwtUtil.parse(""))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
                     .isEqualTo(AUTH_INVALID_TOKEN);
@@ -134,7 +133,7 @@ class JwtServiceTest extends BaseIntegrationTest {
         void role_claim이_없는_토큰이면_AUTH_INVALID_TOKEN_예외가_발생한다() {
             String token = buildTokenWithoutClaim("role");
 
-            assertThatThrownBy(() -> jwtService.parse(token))
+            assertThatThrownBy(() -> jwtUtil.parse(token))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
                     .isEqualTo(AUTH_INVALID_TOKEN);
@@ -144,7 +143,7 @@ class JwtServiceTest extends BaseIntegrationTest {
         void verificationStatus_claim이_없는_토큰이면_AUTH_INVALID_TOKEN_예외가_발생한다() {
             String token = buildTokenWithoutClaim("verificationStatus");
 
-            assertThatThrownBy(() -> jwtService.parse(token))
+            assertThatThrownBy(() -> jwtUtil.parse(token))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
                     .isEqualTo(AUTH_INVALID_TOKEN);

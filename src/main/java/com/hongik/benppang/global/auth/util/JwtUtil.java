@@ -1,11 +1,12 @@
-package com.hongik.benppang.global.auth.security;
+package com.hongik.benppang.global.auth.util;
 
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 
 import com.hongik.benppang.domain.user.domain.Role;
 import com.hongik.benppang.domain.user.domain.VerificationStatus;
+import com.hongik.benppang.global.auth.config.JwtProperty;
+import com.hongik.benppang.global.auth.dto.PrincipalDetails;
 import com.hongik.benppang.global.exception.CustomException;
-import com.hongik.benppang.global.property.JwtProperty;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
@@ -19,12 +20,12 @@ import javax.crypto.SecretKey;
 import org.springframework.stereotype.Service;
 
 @Service
-public class JwtService {
+public class JwtUtil {
 
     private final SecretKey signingKey;
     private final long expirationSeconds;
 
-    public JwtService(JwtProperty jwtProperty) {
+    public JwtUtil(JwtProperty jwtProperty) {
         this.signingKey = Keys.hmacShaKeyFor(jwtProperty.getSecret().getBytes(StandardCharsets.UTF_8));
         this.expirationSeconds = jwtProperty.getExpirationSeconds();
     }

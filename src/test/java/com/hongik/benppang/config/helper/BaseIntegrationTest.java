@@ -1,4 +1,4 @@
-package com.hongik.benppang.helper;
+package com.hongik.benppang.config.helper;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;

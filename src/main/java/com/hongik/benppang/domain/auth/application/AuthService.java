@@ -12,7 +12,7 @@ import com.hongik.benppang.domain.auth.dto.response.AuthLoginResponse;
 import com.hongik.benppang.domain.auth.dto.response.AuthSignupResponse;
 import com.hongik.benppang.domain.user.dao.UserRepository;
 import com.hongik.benppang.domain.user.domain.User;
-import com.hongik.benppang.global.auth.security.JwtService;
+import com.hongik.benppang.global.auth.util.JwtUtil;
 import com.hongik.benppang.global.exception.CustomException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,7 +27,7 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
+    private final JwtUtil jwtUtil;
 
     @Transactional
     public AuthSignupResponse signup(AuthSignupRequest request) {
@@ -49,7 +49,7 @@ public class AuthService {
         userRepository.save(user);
         log.info("회원가입 성공: userId={}", user.getId());
 
-        String accessToken = jwtService.createAccessToken(user.getId(), user.getRole(), user.getVerificationStatus());
+        String accessToken = jwtUtil.createAccessToken(user.getId(), user.getRole(), user.getVerificationStatus());
         return AuthSignupResponse.of(user.getId(), accessToken);
     }
 
@@ -75,7 +75,7 @@ public class AuthService {
             throw CustomException.from(AUTH_INVALID_PASSWORD);
         }
 
-        String accessToken = jwtService.createAccessToken(user.getId(), user.getRole(), user.getVerificationStatus());
+        String accessToken = jwtUtil.createAccessToken(user.getId(), user.getRole(), user.getVerificationStatus());
         return AuthLoginResponse.of(accessToken);
     }
 }

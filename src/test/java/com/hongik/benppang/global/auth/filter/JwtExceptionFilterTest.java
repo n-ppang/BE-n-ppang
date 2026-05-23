@@ -1,10 +1,9 @@
-package com.hongik.benppang.global.auth;
+package com.hongik.benppang.global.auth.filter;
 
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import com.hongik.benppang.global.auth.filter.JwtExceptionFilter;
 import com.hongik.benppang.global.exception.CustomException;
 import com.hongik.benppang.global.exception.ErrorResponse;
 import jakarta.servlet.FilterChain;

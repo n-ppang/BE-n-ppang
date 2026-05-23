@@ -1,4 +1,4 @@
-package com.hongik.benppang.global.auth.security;
+package com.hongik.benppang.global.auth.dto;
 
 import com.hongik.benppang.domain.user.domain.Role;
 import com.hongik.benppang.domain.user.domain.VerificationStatus;

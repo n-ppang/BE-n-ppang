@@ -1,8 +1,8 @@
-package com.hongik.benppang.global.util;
+package com.hongik.benppang.global.auth.util;
 
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 
-import com.hongik.benppang.global.auth.security.PrincipalDetails;
+import com.hongik.benppang.global.auth.dto.PrincipalDetails;
 import com.hongik.benppang.global.exception.CustomException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;

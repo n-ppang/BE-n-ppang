@@ -1,4 +1,4 @@
-package com.hongik.benppang.global.auth;
+package com.hongik.benppang.global.auth.filter;
 
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 import static org.assertj.core.api.Assertions.*;
@@ -6,9 +6,8 @@ import static org.mockito.Mockito.*;
 
 import com.hongik.benppang.domain.user.domain.Role;
 import com.hongik.benppang.domain.user.domain.VerificationStatus;
-import com.hongik.benppang.global.auth.filter.JwtAuthenticationFilter;
-import com.hongik.benppang.global.auth.security.JwtService;
-import com.hongik.benppang.global.auth.security.PrincipalDetails;
+import com.hongik.benppang.global.auth.dto.PrincipalDetails;
+import com.hongik.benppang.global.auth.util.JwtUtil;
 import com.hongik.benppang.global.exception.CustomException;
 import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.AfterEach;
@@ -22,13 +21,13 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 class JwtAuthenticationFilterTest {
 
-    private JwtService jwtService;
+    private JwtUtil jwtUtil;
     private JwtAuthenticationFilter filter;
 
     @BeforeEach
     void setUp() {
-        jwtService = mock(JwtService.class);
-        filter = new JwtAuthenticationFilter(jwtService);
+        jwtUtil = mock(JwtUtil.class);
+        filter = new JwtAuthenticationFilter(jwtUtil);
     }
 
     @AfterEach
@@ -44,7 +43,7 @@ class JwtAuthenticationFilterTest {
             Long userId = 9L;
             String token = "valid.jwt.token";
             PrincipalDetails parsed = PrincipalDetails.of(userId, Role.ROLE_USER, VerificationStatus.APPROVED);
-            when(jwtService.parse(token)).thenReturn(parsed);
+            when(jwtUtil.parse(token)).thenReturn(parsed);
             MockHttpServletRequest request = new MockHttpServletRequest();
             request.addHeader("Authorization", "Bearer " + token);
             MockHttpServletResponse response = new MockHttpServletResponse();
@@ -71,7 +70,7 @@ class JwtAuthenticationFilterTest {
             filter.doFilter(request, response, chain);
 
             assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
-            verifyNoInteractions(jwtService);
+            verifyNoInteractions(jwtUtil);
             verify(chain).doFilter(request, response);
         }
 
@@ -85,7 +84,7 @@ class JwtAuthenticationFilterTest {
             filter.doFilter(request, response, chain);
 
             assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
-            verifyNoInteractions(jwtService);
+            verifyNoInteractions(jwtUtil);
             verify(chain).doFilter(request, response);
         }
     }
@@ -96,7 +95,7 @@ class JwtAuthenticationFilterTest {
         @Test
         void JwtService가_던진_CustomException을_그대로_전파한다() {
             String token = "invalid.jwt.token";
-            when(jwtService.parse(token)).thenThrow(CustomException.from(AUTH_INVALID_TOKEN));
+            when(jwtUtil.parse(token)).thenThrow(CustomException.from(AUTH_INVALID_TOKEN));
             MockHttpServletRequest request = new MockHttpServletRequest();
             request.addHeader("Authorization", "Bearer " + token);
             MockHttpServletResponse response = new MockHttpServletResponse();
@@ -112,7 +111,7 @@ class JwtAuthenticationFilterTest {
 
         @Test
         void Bearer_뒤가_빈_문자열이어도_파싱을_시도하고_예외를_전파한다() {
-            when(jwtService.parse("")).thenThrow(CustomException.from(AUTH_INVALID_TOKEN));
+            when(jwtUtil.parse("")).thenThrow(CustomException.from(AUTH_INVALID_TOKEN));
             MockHttpServletRequest request = new MockHttpServletRequest();
             request.addHeader("Authorization", "Bearer ");
             MockHttpServletResponse response = new MockHttpServletResponse();
