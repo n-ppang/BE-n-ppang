@@ -1,6 +1,6 @@
 package com.hongik.benppang.domain.user.domain;
 
-import static com.hongik.benppang.constant.TestUserConstant.*;
+import static com.hongik.benppang.config.constant.TestUserConstant.*;
 import static org.assertj.core.api.Assertions.*;
 
 import org.junit.jupiter.api.Nested;

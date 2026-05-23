@@ -1,4 +1,4 @@
-package com.hongik.benppang.global.property;
+package com.hongik.benppang.global.auth.config;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

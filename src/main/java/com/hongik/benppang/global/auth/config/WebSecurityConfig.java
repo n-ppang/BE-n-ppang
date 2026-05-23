@@ -1,12 +1,17 @@
-package com.hongik.benppang.global.auth;
+package com.hongik.benppang.global.auth.config;
 
-import static com.hongik.benppang.global.auth.UrlConstant.ALLOWED_ORIGIN_PATTERNS;
-import static com.hongik.benppang.global.auth.UrlConstant.SWAGGER_URLS;
+import static com.hongik.benppang.global.auth.constant.UrlConstant.ALLOWED_ORIGIN_PATTERNS;
+import static com.hongik.benppang.global.auth.constant.UrlConstant.SWAGGER_URLS;
+import static org.springframework.http.HttpMethod.GET;
+import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.security.config.Customizer.withDefaults;
 
-import com.hongik.benppang.global.property.BasicAuthProperty;
+import com.hongik.benppang.global.auth.filter.JwtAuthenticationFilter;
+import com.hongik.benppang.global.auth.filter.JwtExceptionFilter;
+import com.hongik.benppang.global.auth.util.JwtUtil;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -20,16 +25,26 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import tools.jackson.databind.ObjectMapper;
 
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
+@EnableConfigurationProperties({BasicAuthProperty.class, JwtProperty.class})
 public class WebSecurityConfig {
 
+    private static final String AUTHORITY_APPROVED = "APPROVED";
+    private static final String AUTHORITY_ROLE_ADMIN = "ROLE_ADMIN";
+
     private final BasicAuthProperty basicAuthProperty;
+    private final RestAuthenticationEntryPoint restAuthenticationEntryPoint;
+    private final RestAccessDeniedHandler restAccessDeniedHandler;
+    private final ObjectMapper objectMapper;
+    private final JwtUtil jwtUtil;
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
@@ -60,8 +75,29 @@ public class WebSecurityConfig {
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
         defaultFilterChain(http);
 
-        // 인증/인가는 후속 이슈에서 구현. 현재는 Swagger 외 모든 요청을 허용한다.
-        http.authorizeHttpRequests(authorize -> authorize.anyRequest().permitAll());
+        http.authorizeHttpRequests(authorize -> authorize
+                // 미 로그인 사용자도 허용
+                .requestMatchers(POST, "/auth/signup", "/auth/login", "/auth/check-student-id", "/auth/check-nickname")
+                .permitAll()
+                .requestMatchers(GET, "/posts", "/posts/{postId}", "/posts/{postId}/comments")
+                .permitAll()
+                // 관리자 전용
+                .requestMatchers("/admin/**")
+                .hasRole("ADMIN")
+                // 게스트(인증 미완료) 도 허용: 본인 정보 조회/수정, 기숙사 인증 요청
+                .requestMatchers("/users/me", "/users/me/**")
+                .authenticated()
+                .requestMatchers(POST, "/verifications")
+                .authenticated()
+                // 그 외 모든 요청: 인증 완료(APPROVED) 또는 관리자만 가능
+                .anyRequest()
+                .hasAnyAuthority(AUTHORITY_APPROVED, AUTHORITY_ROLE_ADMIN));
+
+        http.addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
+        http.addFilterBefore(new JwtExceptionFilter(objectMapper), JwtAuthenticationFilter.class);
+
+        http.exceptionHandling(eh ->
+                eh.authenticationEntryPoint(restAuthenticationEntryPoint).accessDeniedHandler(restAccessDeniedHandler));
 
         return http.build();
     }

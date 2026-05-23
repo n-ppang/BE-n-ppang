@@ -1,4 +1,4 @@
-package com.hongik.benppang.constant;
+package com.hongik.benppang.config.constant;
 
 public final class TestUserConstant {
 

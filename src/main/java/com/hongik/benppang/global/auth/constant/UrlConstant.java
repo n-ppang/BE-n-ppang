@@ -1,4 +1,4 @@
-package com.hongik.benppang.global.auth;
+package com.hongik.benppang.global.auth.constant;
 
 import java.util.List;
 import lombok.NoArgsConstructor;
