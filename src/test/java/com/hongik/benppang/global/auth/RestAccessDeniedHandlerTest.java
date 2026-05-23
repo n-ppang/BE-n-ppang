@@ -3,7 +3,7 @@ package com.hongik.benppang.global.auth;
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 import static org.assertj.core.api.Assertions.*;
 
-import com.hongik.benppang.global.auth.security.RestAccessDeniedHandler;
+import com.hongik.benppang.global.auth.config.RestAccessDeniedHandler;
 import com.hongik.benppang.global.exception.ErrorResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;

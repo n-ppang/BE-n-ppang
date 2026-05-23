@@ -1,4 +1,4 @@
-package com.hongik.benppang.global.auth.jwt;
+package com.hongik.benppang.global.auth.security;
 
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 
@@ -43,7 +43,7 @@ public class JwtService {
                 .compact();
     }
 
-    public JwtClaims parse(String token) {
+    public PrincipalDetails parse(String token) {
         try {
             Claims claims = Jwts.parser()
                     .verifyWith(signingKey)
@@ -61,7 +61,7 @@ public class JwtService {
             Long userId = Long.parseLong(subject);
             Role role = Role.valueOf(roleClaim);
             VerificationStatus verificationStatus = VerificationStatus.valueOf(verificationStatusClaim);
-            return new JwtClaims(userId, role, verificationStatus);
+            return PrincipalDetails.of(userId, role, verificationStatus);
         } catch (ExpiredJwtException
                 | SecurityException
                 | MalformedJwtException

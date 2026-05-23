@@ -1,10 +1,12 @@
-package com.hongik.benppang.global.auth.jwt;
+package com.hongik.benppang.global.auth.filter;
 
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 import static org.assertj.core.api.Assertions.*;
 
 import com.hongik.benppang.domain.user.domain.Role;
 import com.hongik.benppang.domain.user.domain.VerificationStatus;
+import com.hongik.benppang.global.auth.security.JwtService;
+import com.hongik.benppang.global.auth.security.PrincipalDetails;
 import com.hongik.benppang.global.exception.CustomException;
 import com.hongik.benppang.global.property.JwtProperty;
 import com.hongik.benppang.helper.BaseIntegrationTest;
@@ -79,15 +81,15 @@ class JwtServiceTest extends BaseIntegrationTest {
     class 토큰을_파싱할_때 {
 
         @Test
-        void 정상_토큰이면_userId와_role과_verificationStatus가_담긴_JwtClaims를_반환한다() {
+        void 정상_토큰이면_userId와_role과_verificationStatus가_담긴_PrincipalDetails를_반환한다() {
             Long userId = 7L;
             String token = jwtService.createAccessToken(userId, Role.ROLE_ADMIN, VerificationStatus.APPROVED);
 
-            JwtClaims claims = jwtService.parse(token);
+            PrincipalDetails principal = jwtService.parse(token);
 
-            assertThat(claims.userId()).isEqualTo(userId);
-            assertThat(claims.role()).isEqualTo(Role.ROLE_ADMIN);
-            assertThat(claims.verificationStatus()).isEqualTo(VerificationStatus.APPROVED);
+            assertThat(principal.getUserId()).isEqualTo(userId);
+            assertThat(principal.getRole()).isEqualTo(Role.ROLE_ADMIN);
+            assertThat(principal.getVerificationStatus()).isEqualTo(VerificationStatus.APPROVED);
         }
 
         @Test

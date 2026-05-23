@@ -1,12 +1,14 @@
-package com.hongik.benppang.global.auth.security;
+package com.hongik.benppang.global.auth.config;
 
-import static com.hongik.benppang.global.auth.security.UrlConstant.ALLOWED_ORIGIN_PATTERNS;
-import static com.hongik.benppang.global.auth.security.UrlConstant.SWAGGER_URLS;
+import static com.hongik.benppang.global.auth.constant.UrlConstant.ALLOWED_ORIGIN_PATTERNS;
+import static com.hongik.benppang.global.auth.constant.UrlConstant.SWAGGER_URLS;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.security.config.Customizer.withDefaults;
 
-import com.hongik.benppang.global.auth.jwt.JwtAuthenticationFilter;
+import com.hongik.benppang.global.auth.filter.JwtAuthenticationFilter;
+import com.hongik.benppang.global.auth.filter.JwtExceptionFilter;
+import com.hongik.benppang.global.auth.security.JwtService;
 import com.hongik.benppang.global.property.BasicAuthProperty;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +29,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import tools.jackson.databind.ObjectMapper;
 
 @Configuration
 @EnableWebSecurity
@@ -37,9 +40,10 @@ public class WebSecurityConfig {
     private static final String AUTHORITY_ROLE_ADMIN = "ROLE_ADMIN";
 
     private final BasicAuthProperty basicAuthProperty;
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final RestAuthenticationEntryPoint restAuthenticationEntryPoint;
     private final RestAccessDeniedHandler restAccessDeniedHandler;
+    private final ObjectMapper objectMapper;
+    private final JwtService jwtService;
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
@@ -88,7 +92,10 @@ public class WebSecurityConfig {
                 .anyRequest()
                 .hasAnyAuthority(AUTHORITY_APPROVED, AUTHORITY_ROLE_ADMIN));
 
-        http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+        // 등록 순서: JwtExceptionFilter → JwtAuthenticationFilter → ... → UsernamePasswordAuthenticationFilter
+        // JwtExceptionFilter 가 먼저 와야 그 안의 try-catch 가 JwtAuthenticationFilter 에서 발생한 예외를 잡을 수 있다.
+        http.addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
+        http.addFilterBefore(new JwtExceptionFilter(objectMapper), JwtAuthenticationFilter.class);
 
         http.exceptionHandling(eh ->
                 eh.authenticationEntryPoint(restAuthenticationEntryPoint).accessDeniedHandler(restAccessDeniedHandler));

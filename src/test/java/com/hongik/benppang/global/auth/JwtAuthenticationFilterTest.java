@@ -6,9 +6,8 @@ import static org.mockito.Mockito.*;
 
 import com.hongik.benppang.domain.user.domain.Role;
 import com.hongik.benppang.domain.user.domain.VerificationStatus;
-import com.hongik.benppang.global.auth.jwt.JwtAuthenticationFilter;
-import com.hongik.benppang.global.auth.jwt.JwtClaims;
-import com.hongik.benppang.global.auth.jwt.JwtService;
+import com.hongik.benppang.global.auth.filter.JwtAuthenticationFilter;
+import com.hongik.benppang.global.auth.security.JwtService;
 import com.hongik.benppang.global.auth.security.PrincipalDetails;
 import com.hongik.benppang.global.exception.CustomException;
 import jakarta.servlet.FilterChain;
@@ -44,8 +43,8 @@ class JwtAuthenticationFilterTest {
         void SecurityContext에_PrincipalDetails가_설정된다() throws Exception {
             Long userId = 9L;
             String token = "valid.jwt.token";
-            when(jwtService.parse(token))
-                    .thenReturn(new JwtClaims(userId, Role.ROLE_USER, VerificationStatus.APPROVED));
+            PrincipalDetails parsed = PrincipalDetails.of(userId, Role.ROLE_USER, VerificationStatus.APPROVED);
+            when(jwtService.parse(token)).thenReturn(parsed);
             MockHttpServletRequest request = new MockHttpServletRequest();
             request.addHeader("Authorization", "Bearer " + token);
             MockHttpServletResponse response = new MockHttpServletResponse();
@@ -55,11 +54,7 @@ class JwtAuthenticationFilterTest {
 
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             assertThat(authentication).isNotNull();
-            assertThat(authentication.getPrincipal()).isInstanceOf(PrincipalDetails.class);
-            PrincipalDetails principal = (PrincipalDetails) authentication.getPrincipal();
-            assertThat(principal.getUserId()).isEqualTo(userId);
-            assertThat(principal.getRole()).isEqualTo(Role.ROLE_USER);
-            assertThat(principal.getVerificationStatus()).isEqualTo(VerificationStatus.APPROVED);
+            assertThat(authentication.getPrincipal()).isSameAs(parsed);
             verify(chain).doFilter(request, response);
         }
     }
@@ -76,7 +71,6 @@ class JwtAuthenticationFilterTest {
             filter.doFilter(request, response, chain);
 
             assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
-            assertThat(request.getAttribute("authErrorCode")).isNull();
             verifyNoInteractions(jwtService);
             verify(chain).doFilter(request, response);
         }
@@ -91,7 +85,6 @@ class JwtAuthenticationFilterTest {
             filter.doFilter(request, response, chain);
 
             assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
-            assertThat(request.getAttribute("authErrorCode")).isNull();
             verifyNoInteractions(jwtService);
             verify(chain).doFilter(request, response);
         }
@@ -101,7 +94,7 @@ class JwtAuthenticationFilterTest {
     class Bearer_토큰이_유효하지_않을_때 {
 
         @Test
-        void request에_AUTH_INVALID_TOKEN_attribute를_설정하고_체인을_계속_진행한다() throws Exception {
+        void JwtService가_던진_CustomException을_그대로_전파한다() {
             String token = "invalid.jwt.token";
             when(jwtService.parse(token)).thenThrow(CustomException.from(AUTH_INVALID_TOKEN));
             MockHttpServletRequest request = new MockHttpServletRequest();
@@ -109,42 +102,27 @@ class JwtAuthenticationFilterTest {
             MockHttpServletResponse response = new MockHttpServletResponse();
             FilterChain chain = mock(FilterChain.class);
 
-            filter.doFilter(request, response, chain);
-
+            assertThatThrownBy(() -> filter.doFilter(request, response, chain))
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(AUTH_INVALID_TOKEN);
             assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
-            assertThat(request.getAttribute("authErrorCode")).isEqualTo(AUTH_INVALID_TOKEN);
-            verify(chain).doFilter(request, response);
+            verifyNoInteractions(chain);
         }
 
         @Test
-        void Bearer_뒤가_빈_문자열이어도_파싱을_시도하고_attribute를_설정한다() throws Exception {
+        void Bearer_뒤가_빈_문자열이어도_파싱을_시도하고_예외를_전파한다() {
             when(jwtService.parse("")).thenThrow(CustomException.from(AUTH_INVALID_TOKEN));
             MockHttpServletRequest request = new MockHttpServletRequest();
             request.addHeader("Authorization", "Bearer ");
             MockHttpServletResponse response = new MockHttpServletResponse();
             FilterChain chain = mock(FilterChain.class);
 
-            filter.doFilter(request, response, chain);
-
-            assertThat(request.getAttribute("authErrorCode")).isEqualTo(AUTH_INVALID_TOKEN);
-            assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
-            verify(chain).doFilter(request, response);
-        }
-
-        @Test
-        void 예상치_못한_RuntimeException이_발생해도_AUTH_INVALID_TOKEN_attribute를_설정하고_체인을_계속_진행한다() throws Exception {
-            String token = "x";
-            when(jwtService.parse(token)).thenThrow(new RuntimeException("unexpected"));
-            MockHttpServletRequest request = new MockHttpServletRequest();
-            request.addHeader("Authorization", "Bearer " + token);
-            MockHttpServletResponse response = new MockHttpServletResponse();
-            FilterChain chain = mock(FilterChain.class);
-
-            filter.doFilter(request, response, chain);
-
-            assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
-            assertThat(request.getAttribute("authErrorCode")).isEqualTo(AUTH_INVALID_TOKEN);
-            verify(chain).doFilter(request, response);
+            assertThatThrownBy(() -> filter.doFilter(request, response, chain))
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(AUTH_INVALID_TOKEN);
+            verifyNoInteractions(chain);
         }
     }
 }

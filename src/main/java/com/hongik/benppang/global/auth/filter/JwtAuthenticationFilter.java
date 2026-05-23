@@ -1,9 +1,7 @@
-package com.hongik.benppang.global.auth.jwt;
+package com.hongik.benppang.global.auth.filter;
 
-import static com.hongik.benppang.global.exception.ErrorCode.*;
-
+import com.hongik.benppang.global.auth.security.JwtService;
 import com.hongik.benppang.global.auth.security.PrincipalDetails;
-import com.hongik.benppang.global.exception.CustomException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,14 +11,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-@Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    public static final String AUTH_ERROR_CODE_ATTRIBUTE = "authErrorCode";
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final JwtService jwtService;
@@ -35,18 +30,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String token = header.substring(BEARER_PREFIX.length());
-        try {
-            JwtClaims claims = jwtService.parse(token);
-            PrincipalDetails principal =
-                    PrincipalDetails.of(claims.userId(), claims.role(), claims.verificationStatus());
-            UsernamePasswordAuthenticationToken authentication =
-                    new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-        } catch (CustomException e) {
-            request.setAttribute(AUTH_ERROR_CODE_ATTRIBUTE, e.getErrorCode());
-        } catch (Exception e) {
-            request.setAttribute(AUTH_ERROR_CODE_ATTRIBUTE, AUTH_INVALID_TOKEN);
-        }
+        PrincipalDetails principal = jwtService.parse(token);
+        UsernamePasswordAuthenticationToken authentication =
+                new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
+        SecurityContextHolder.getContext().setAuthentication(authentication);
 
         chain.doFilter(request, response);
     }

@@ -1,4 +1,4 @@
-package com.hongik.benppang.global.auth.security;
+package com.hongik.benppang.global.auth.config;
 
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 
@@ -14,6 +14,10 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
+/**
+ * 사용자가 인증은 되었으나 권한이 부족할 때 처리하는 핸들러입니다.
+ * Ex: 일반 유저가 어드민 API 호출
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor

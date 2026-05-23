@@ -12,13 +12,15 @@ import com.hongik.benppang.domain.auth.dto.response.AuthLoginResponse;
 import com.hongik.benppang.domain.auth.dto.response.AuthSignupResponse;
 import com.hongik.benppang.domain.user.dao.UserRepository;
 import com.hongik.benppang.domain.user.domain.User;
-import com.hongik.benppang.global.auth.jwt.JwtService;
+import com.hongik.benppang.global.auth.security.JwtService;
 import com.hongik.benppang.global.exception.CustomException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -44,11 +46,11 @@ public class AuthService {
                 request.name(),
                 request.nickname(),
                 encodedPassword);
-        User saved = userRepository.save(user);
+        userRepository.save(user);
+        log.info("회원가입 성공: userId={}", user.getId());
 
-        String accessToken =
-                jwtService.createAccessToken(saved.getId(), saved.getRole(), saved.getVerificationStatus());
-        return AuthSignupResponse.of(saved.getId(), accessToken);
+        String accessToken = jwtService.createAccessToken(user.getId(), user.getRole(), user.getVerificationStatus());
+        return AuthSignupResponse.of(user.getId(), accessToken);
     }
 
     @Transactional(readOnly = true)
