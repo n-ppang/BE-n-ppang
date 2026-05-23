@@ -1,5 +1,7 @@
 package com.hongik.benppang.domain.post.dto.response;
 
+import com.hongik.benppang.domain.post.domain.Post;
+import com.hongik.benppang.domain.user.domain.User;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 
@@ -16,34 +18,28 @@ public record PostDetailResponse(
         @Schema(description = "작성자 정보") Author author,
         @Schema(description = "생성 일시", example = "2026-05-13T12:00:00") LocalDateTime createdAt) {
 
-    public static PostDetailResponse of(
-            Long postId,
-            String title,
-            String content,
-            String thumbnailUrl,
-            Long totalPrice,
-            Long pricePerPerson,
-            Integer currentParticipants,
-            Integer maxParticipants,
-            String status,
-            Author author,
-            LocalDateTime createdAt) {
+    public static PostDetailResponse of(Post post, User author) {
         return new PostDetailResponse(
-                postId,
-                title,
-                content,
-                thumbnailUrl,
-                totalPrice,
-                pricePerPerson,
-                currentParticipants,
-                maxParticipants,
-                status,
-                author,
-                createdAt);
+                post.getId(),
+                post.getTitle(),
+                post.getContent(),
+                post.getThumbnailUrl(),
+                post.getTotalPrice(),
+                post.getPricePerPerson(),
+                post.getCurrentParticipants(),
+                post.getMaxParticipants(),
+                post.getStatus().name(),
+                Author.of(author),
+                post.getCreatedAt());
     }
 
     public record Author(
             @Schema(description = "작성자 ID", example = "1") Long userId,
             @Schema(description = "작성자 닉네임", example = "길동쓰") String nickname,
-            @Schema(description = "작성자 호수", example = "101호") String roomNumber) {}
+            @Schema(description = "작성자 호수", example = "101호") String roomNumber) {
+
+        public static Author of(User user) {
+            return new Author(user.getId(), user.getNickname(), user.getRoomNumber());
+        }
+    }
 }
