@@ -78,6 +78,21 @@ class PostServiceTest extends BaseIntegrationTest {
             assertThat(response.content()).hasSize(2);
             assertThat(response.content().get(0).status()).isEqualTo(PostStatus.IN_PROGRESS.name());
         }
+
+        @Test
+        void 마감된_게시글은_목록에서_제외된다() {
+            User author = saveUser();
+            PostCreateResponse open = postService.createPost(createRequest(), author.getId());
+            PostCreateResponse closed = postService.createPost(createRequest(), author.getId());
+            postService.closePost(closed.postId(), new PostCloseRequest(OPEN_CHAT_LINK), author.getId());
+            Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
+
+            PostListResponse response = postService.getPosts(pageable);
+
+            assertThat(response.totalElements()).isEqualTo(1L);
+            assertThat(response.content()).hasSize(1);
+            assertThat(response.content().get(0).postId()).isEqualTo(open.postId());
+        }
     }
 
     @Nested
@@ -237,7 +252,8 @@ class PostServiceTest extends BaseIntegrationTest {
     }
 
     private User saveOtherUser() {
-        User user = User.signup(DORMITORY, "202호", "C999999", "다른이름", "다른닉네임", ENCODED_PASSWORD);
+        User user = User.signup(
+                DORMITORY, OTHER_ROOM_NUMBER, OTHER_STUDENT_ID, OTHER_NAME, OTHER_NICKNAME, ENCODED_PASSWORD);
         return userRepository.save(user);
     }
 }

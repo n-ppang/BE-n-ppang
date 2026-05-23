@@ -11,7 +11,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -33,8 +32,7 @@ public class Post extends BaseEntity {
     @Column(nullable = false)
     private String title;
 
-    @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
     @Column(nullable = false)
@@ -90,6 +88,9 @@ public class Post extends BaseEntity {
     public void update(String title, String content, String thumbnailUrl, Integer maxParticipants) {
         if (status == PostStatus.CLOSED) {
             throw CustomException.from(POST_ALREADY_CLOSED);
+        }
+        if (maxParticipants < currentParticipants) {
+            throw CustomException.from(POST_MAX_PARTICIPANTS_INVALID);
         }
         this.title = title;
         this.content = content;

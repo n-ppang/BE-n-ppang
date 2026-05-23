@@ -10,5 +10,10 @@ public final class TestUserConstant {
     public static final String ENCODED_PASSWORD = "{bcrypt}encoded-password-value";
     public static final String PLAIN_PASSWORD = "securePassword123!";
 
+    public static final String OTHER_ROOM_NUMBER = "202호";
+    public static final String OTHER_STUDENT_ID = "C999999";
+    public static final String OTHER_NAME = "다른이름";
+    public static final String OTHER_NICKNAME = "다른닉네임";
+
     private TestUserConstant() {}
 }

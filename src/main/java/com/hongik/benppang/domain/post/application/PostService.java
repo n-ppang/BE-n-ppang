@@ -4,6 +4,7 @@ import static com.hongik.benppang.global.exception.ErrorCode.*;
 
 import com.hongik.benppang.domain.post.dao.PostRepository;
 import com.hongik.benppang.domain.post.domain.Post;
+import com.hongik.benppang.domain.post.domain.PostStatus;
 import com.hongik.benppang.domain.post.dto.request.PostCloseRequest;
 import com.hongik.benppang.domain.post.dto.request.PostCreateRequest;
 import com.hongik.benppang.domain.post.dto.request.PostUpdateRequest;
@@ -44,7 +45,7 @@ public class PostService {
 
     @Transactional(readOnly = true)
     public PostListResponse getPosts(Pageable pageable) {
-        Page<Post> page = postRepository.findAll(pageable);
+        Page<Post> page = postRepository.findAllByStatus(PostStatus.IN_PROGRESS, pageable);
         return PostListResponse.of(
                 page.getContent().stream().map(this::toListItem).toList(),
                 page.getNumber(),

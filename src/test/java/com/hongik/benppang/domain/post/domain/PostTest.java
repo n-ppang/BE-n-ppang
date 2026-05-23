@@ -76,6 +76,18 @@ class PostTest {
                     .extracting("errorCode")
                     .isEqualTo(POST_ALREADY_CLOSED);
         }
+
+        @Test
+        void 마감_인원이_현재_참여_인원보다_작으면_POST_MAX_PARTICIPANTS_INVALID_예외가_발생한다() {
+            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            post.increaseParticipants();
+            post.increaseParticipants();
+
+            assertThatThrownBy(() -> post.update("새 제목", "새 내용", "url", 2))
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(POST_MAX_PARTICIPANTS_INVALID);
+        }
     }
 
     @Nested

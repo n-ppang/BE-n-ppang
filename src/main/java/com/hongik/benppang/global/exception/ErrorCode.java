@@ -31,7 +31,8 @@ public enum ErrorCode {
     POST_NOT_FOUND(NOT_FOUND, "게시글을 찾을 수 없습니다."),
     POST_FORBIDDEN(FORBIDDEN, "게시글에 대한 권한이 없습니다."),
     POST_ALREADY_CLOSED(CONFLICT, "이미 마감된 게시글입니다."),
-    POST_HAS_PARTICIPANTS(CONFLICT, "참여자가 존재하여 삭제할 수 없습니다.");
+    POST_HAS_PARTICIPANTS(CONFLICT, "참여자가 존재하여 삭제할 수 없습니다."),
+    POST_MAX_PARTICIPANTS_INVALID(CONFLICT, "마감 인원은 현재 참여 인원보다 작을 수 없습니다.");
 
     private final HttpStatus status;
     private final String message;
