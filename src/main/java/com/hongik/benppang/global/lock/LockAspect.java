@@ -53,6 +53,10 @@ public class LockAspect {
         }
         MethodBasedEvaluationContext context =
                 new MethodBasedEvaluationContext(target, method, args, parameterNameDiscoverer);
-        return parser.parseExpression(key).getValue(context, String.class);
+        String resolved = parser.parseExpression(key).getValue(context, String.class);
+        if (resolved == null) {
+            throw CustomException.from(LOCK_ACQUIRE_FAILED);
+        }
+        return resolved;
     }
 }

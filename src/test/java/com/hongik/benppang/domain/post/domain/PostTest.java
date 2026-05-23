@@ -238,6 +238,17 @@ class PostTest {
                     .extracting("errorCode")
                     .isEqualTo(POST_ALREADY_CLOSED);
         }
+
+        @Test
+        void 작성자만_남은_상태이면_POST_HAS_NO_PARTICIPANTS_TO_DECREASE_예외가_발생한다() {
+            Post post =
+                    Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+
+            assertThatThrownBy(post::decreaseParticipants)
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(POST_HAS_NO_PARTICIPANTS_TO_DECREASE);
+        }
     }
 
     @Nested

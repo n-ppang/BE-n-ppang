@@ -35,6 +35,7 @@ public enum ErrorCode {
     POST_HAS_PARTICIPANTS(CONFLICT, "참여자가 존재하여 삭제할 수 없습니다."),
     POST_MAX_PARTICIPANTS_INVALID(CONFLICT, "마감 인원은 현재 참여 인원보다 작을 수 없습니다."),
     POST_MAX_PARTICIPANTS_REACHED(CONFLICT, "이미 모집 인원이 마감되었습니다."),
+    POST_HAS_NO_PARTICIPANTS_TO_DECREASE(CONFLICT, "감소시킬 참여 인원이 없습니다."),
 
     PARTICIPATION_ALREADY_EXISTS(CONFLICT, "이미 참여 중인 공동구매입니다."),
     PARTICIPATION_NOT_FOUND(NOT_FOUND, "참여 내역을 찾을 수 없습니다.");

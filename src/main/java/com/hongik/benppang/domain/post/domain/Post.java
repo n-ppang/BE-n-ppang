@@ -140,6 +140,9 @@ public class Post extends BaseEntity {
         if (status == PostStatus.CLOSED) {
             throw CustomException.from(POST_ALREADY_CLOSED);
         }
+        if (currentParticipants <= 1) {
+            throw CustomException.from(POST_HAS_NO_PARTICIPANTS_TO_DECREASE);
+        }
         this.currentParticipants -= 1;
     }
 
