@@ -3,14 +3,18 @@ package com.hongik.benppang.domain.post.domain;
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 
 import com.hongik.benppang.domain.common.BaseEntity;
+import com.hongik.benppang.domain.user.domain.User;
 import com.hongik.benppang.global.exception.CustomException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -26,8 +30,9 @@ public class Post extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private Long authorId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "author_id", nullable = false)
+    private User author;
 
     @Column(nullable = false)
     private String title;
@@ -54,7 +59,7 @@ public class Post extends BaseEntity {
     private String openChatLink;
 
     private Post(
-            Long authorId,
+            User author,
             String title,
             String content,
             String thumbnailUrl,
@@ -63,7 +68,7 @@ public class Post extends BaseEntity {
             Integer currentParticipants,
             PostStatus status,
             String openChatLink) {
-        this.authorId = authorId;
+        this.author = author;
         this.title = title;
         this.content = content;
         this.thumbnailUrl = thumbnailUrl;
@@ -75,14 +80,13 @@ public class Post extends BaseEntity {
     }
 
     public static Post create(
-            Long authorId,
-            String title,
-            String content,
-            String thumbnailUrl,
-            Long totalPrice,
-            Integer maxParticipants) {
+            User author, String title, String content, String thumbnailUrl, Long totalPrice, Integer maxParticipants) {
         return new Post(
-                authorId, title, content, thumbnailUrl, totalPrice, maxParticipants, 1, PostStatus.IN_PROGRESS, null);
+                author, title, content, thumbnailUrl, totalPrice, maxParticipants, 1, PostStatus.IN_PROGRESS, null);
+    }
+
+    public Long getAuthorId() {
+        return author.getId();
     }
 
     public void update(String title, String content, String thumbnailUrl, Integer maxParticipants) {
@@ -107,7 +111,7 @@ public class Post extends BaseEntity {
     }
 
     public void validateOwnedBy(Long userId) {
-        if (!authorId.equals(userId)) {
+        if (!author.getId().equals(userId)) {
             throw CustomException.from(POST_FORBIDDEN);
         }
     }

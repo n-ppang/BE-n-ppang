@@ -1,10 +1,13 @@
 package com.hongik.benppang.domain.post.domain;
 
 import static com.hongik.benppang.config.constant.TestPostConstant.*;
+import static com.hongik.benppang.config.constant.TestUserConstant.*;
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 import static org.assertj.core.api.Assertions.*;
 
+import com.hongik.benppang.domain.user.domain.User;
 import com.hongik.benppang.global.exception.CustomException;
+import java.lang.reflect.Field;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -15,8 +18,10 @@ class PostTest {
 
         @Test
         void create로_생성하면_입력값이_보관된다() {
-            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            User author = createUser(AUTHOR_ID);
+            Post post = Post.create(author, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
 
+            assertThat(post.getAuthor()).isSameAs(author);
             assertThat(post.getAuthorId()).isEqualTo(AUTHOR_ID);
             assertThat(post.getTitle()).isEqualTo(TITLE);
             assertThat(post.getContent()).isEqualTo(CONTENT);
@@ -27,21 +32,24 @@ class PostTest {
 
         @Test
         void create로_생성하면_currentParticipants는_1로_초기화된다() {
-            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            Post post =
+                    Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
 
             assertThat(post.getCurrentParticipants()).isEqualTo(1);
         }
 
         @Test
         void create로_생성하면_status는_IN_PROGRESS로_초기화된다() {
-            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            Post post =
+                    Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
 
             assertThat(post.getStatus()).isEqualTo(PostStatus.IN_PROGRESS);
         }
 
         @Test
         void create로_생성하면_openChatLink는_null이다() {
-            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            Post post =
+                    Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
 
             assertThat(post.getOpenChatLink()).isNull();
         }
@@ -52,7 +60,8 @@ class PostTest {
 
         @Test
         void update를_호출하면_제목_내용_썸네일_마감인원이_변경된다() {
-            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            Post post =
+                    Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
             String newTitle = "수정된 햇반 24개입 공동구매";
             String newContent = "내용을 좀 바꿨습니다.";
             String newThumbnailUrl = "https://s3.url/hetbahn_new.jpg";
@@ -68,7 +77,8 @@ class PostTest {
 
         @Test
         void 이미_마감된_게시글이면_POST_ALREADY_CLOSED_예외가_발생한다() {
-            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            Post post =
+                    Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
             post.close(OPEN_CHAT_LINK);
 
             assertThatThrownBy(() -> post.update("새 제목", "새 내용", "url", 5))
@@ -79,7 +89,8 @@ class PostTest {
 
         @Test
         void 마감_인원이_현재_참여_인원보다_작으면_POST_MAX_PARTICIPANTS_INVALID_예외가_발생한다() {
-            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            Post post =
+                    Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
             post.increaseParticipants();
             post.increaseParticipants();
 
@@ -95,7 +106,8 @@ class PostTest {
 
         @Test
         void close를_호출하면_status가_CLOSED가_되고_openChatLink가_저장된다() {
-            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            Post post =
+                    Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
 
             post.close(OPEN_CHAT_LINK);
 
@@ -105,7 +117,8 @@ class PostTest {
 
         @Test
         void 이미_마감된_게시글에_다시_close를_호출하면_POST_ALREADY_CLOSED_예외가_발생한다() {
-            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            Post post =
+                    Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
             post.close(OPEN_CHAT_LINK);
 
             assertThatThrownBy(() -> post.close("https://open.kakao.com/o/another"))
@@ -120,14 +133,16 @@ class PostTest {
 
         @Test
         void 작성자_본인이_호출하면_예외가_발생하지_않는다() {
-            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            Post post =
+                    Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
 
             assertThatNoException().isThrownBy(() -> post.validateOwnedBy(AUTHOR_ID));
         }
 
         @Test
         void 다른_사용자가_호출하면_POST_FORBIDDEN_예외가_발생한다() {
-            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            Post post =
+                    Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
             Long otherUserId = 999L;
 
             assertThatThrownBy(() -> post.validateOwnedBy(otherUserId))
@@ -142,14 +157,16 @@ class PostTest {
 
         @Test
         void 작성자만_참여한_상태_currentParticipants_1이면_예외가_발생하지_않는다() {
-            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            Post post =
+                    Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
 
             assertThatNoException().isThrownBy(post::validateDeletable);
         }
 
         @Test
         void 다른_참여자가_존재하면_POST_HAS_PARTICIPANTS_예외가_발생한다() {
-            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            Post post =
+                    Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
             post.increaseParticipants();
 
             assertThatThrownBy(post::validateDeletable)
@@ -164,18 +181,34 @@ class PostTest {
 
         @Test
         void 총_가격을_현재_참여_인원으로_나눈_값을_반환한다() {
-            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, 24000L, MAX_PARTICIPANTS);
+            Post post = Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, 24000L, MAX_PARTICIPANTS);
 
             assertThat(post.getPricePerPerson()).isEqualTo(24000L);
         }
 
         @Test
         void 참여_인원이_증가하면_인당_가격이_그에_맞춰_줄어든다() {
-            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, 24000L, MAX_PARTICIPANTS);
+            Post post = Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, 24000L, MAX_PARTICIPANTS);
             post.increaseParticipants();
             post.increaseParticipants();
 
             assertThat(post.getPricePerPerson()).isEqualTo(8000L);
+        }
+    }
+
+    private static User createUser(Long id) {
+        User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
+        setId(user, id);
+        return user;
+    }
+
+    private static void setId(User user, Long id) {
+        try {
+            Field field = User.class.getDeclaredField("id");
+            field.setAccessible(true);
+            field.set(user, id);
+        } catch (NoSuchFieldException | IllegalAccessException e) {
+            throw new IllegalStateException("Failed to set id on User for test", e);
         }
     }
 }

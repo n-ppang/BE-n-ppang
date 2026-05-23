@@ -31,8 +31,9 @@ public class PostService {
 
     @Transactional
     public PostCreateResponse createPost(PostCreateRequest request, Long authorId) {
+        User author = userRepository.findById(authorId).orElseThrow(() -> CustomException.from(USER_NOT_FOUND));
         Post post = Post.create(
-                authorId,
+                author,
                 request.title(),
                 request.content(),
                 request.thumbnailUrl(),
@@ -55,9 +56,8 @@ public class PostService {
 
     @Transactional(readOnly = true)
     public PostDetailResponse getPost(Long postId) {
-        Post post = postRepository.findById(postId).orElseThrow(() -> CustomException.from(POST_NOT_FOUND));
-        User author =
-                userRepository.findById(post.getAuthorId()).orElseThrow(() -> CustomException.from(USER_NOT_FOUND));
+        Post post = postRepository.findByIdFetch(postId).orElseThrow(() -> CustomException.from(POST_NOT_FOUND));
+        User author = post.getAuthor();
         return PostDetailResponse.of(
                 post.getId(),
                 post.getTitle(),
