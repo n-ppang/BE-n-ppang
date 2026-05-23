@@ -17,6 +17,7 @@ import com.hongik.benppang.domain.post.dto.response.PostDetailResponse;
 import com.hongik.benppang.domain.post.dto.response.PostListResponse;
 import com.hongik.benppang.domain.user.dao.UserRepository;
 import com.hongik.benppang.domain.user.domain.User;
+import com.hongik.benppang.global.auth.dto.PrincipalDetails;
 import com.hongik.benppang.global.exception.CustomException;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 class PostServiceTest extends BaseIntegrationTest {
 
@@ -41,10 +44,10 @@ class PostServiceTest extends BaseIntegrationTest {
 
         @Test
         void 정상_요청이면_게시글이_저장되고_postId가_반환된다() {
-            User author = saveUser();
+            User author = saveUserAndLogin();
             PostCreateRequest request = createRequest();
 
-            PostCreateResponse response = postService.createPost(request, author.getId());
+            PostCreateResponse response = postService.createPost(request);
 
             assertThat(response.postId()).isNotNull();
             Post saved = postRepository.findById(response.postId()).orElseThrow();
@@ -64,9 +67,9 @@ class PostServiceTest extends BaseIntegrationTest {
 
         @Test
         void 페이지_정보에_맞춰_페이징된_결과가_반환된다() {
-            User author = saveUser();
+            saveUserAndLogin();
             for (int i = 0; i < 3; i++) {
-                postService.createPost(createRequest(), author.getId());
+                postService.createPost(createRequest());
             }
             Pageable pageable = PageRequest.of(0, 2, Sort.by(Sort.Direction.DESC, "createdAt"));
 
@@ -81,10 +84,10 @@ class PostServiceTest extends BaseIntegrationTest {
 
         @Test
         void 마감된_게시글은_목록에서_제외된다() {
-            User author = saveUser();
-            PostCreateResponse open = postService.createPost(createRequest(), author.getId());
-            PostCreateResponse closed = postService.createPost(createRequest(), author.getId());
-            postService.closePost(closed.postId(), new PostCloseRequest(OPEN_CHAT_LINK), author.getId());
+            saveUserAndLogin();
+            PostCreateResponse open = postService.createPost(createRequest());
+            PostCreateResponse closed = postService.createPost(createRequest());
+            postService.closePost(closed.postId(), new PostCloseRequest(OPEN_CHAT_LINK));
             Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
 
             PostListResponse response = postService.getPosts(pageable);
@@ -100,8 +103,8 @@ class PostServiceTest extends BaseIntegrationTest {
 
         @Test
         void 존재하는_게시글이면_작성자_정보_포함해_반환된다() {
-            User author = saveUser();
-            PostCreateResponse created = postService.createPost(createRequest(), author.getId());
+            User author = saveUserAndLogin();
+            PostCreateResponse created = postService.createPost(createRequest());
 
             PostDetailResponse response = postService.getPost(created.postId());
 
@@ -136,11 +139,11 @@ class PostServiceTest extends BaseIntegrationTest {
 
         @Test
         void 작성자가_호출하면_제목_내용_썸네일_마감인원이_변경된다() {
-            User author = saveUser();
-            PostCreateResponse created = postService.createPost(createRequest(), author.getId());
+            saveUserAndLogin();
+            PostCreateResponse created = postService.createPost(createRequest());
             PostUpdateRequest update = new PostUpdateRequest("수정 제목", "수정 내용", "https://s3.url/new.jpg", 5);
 
-            postService.updatePost(created.postId(), update, author.getId());
+            postService.updatePost(created.postId(), update);
 
             Post updated = postRepository.findById(created.postId()).orElseThrow();
             assertThat(updated.getTitle()).isEqualTo("수정 제목");
@@ -151,12 +154,13 @@ class PostServiceTest extends BaseIntegrationTest {
 
         @Test
         void 작성자가_아니면_POST_FORBIDDEN_예외가_발생한다() {
-            User author = saveUser();
+            saveUserAndLogin();
+            PostCreateResponse created = postService.createPost(createRequest());
             User other = saveOtherUser();
-            PostCreateResponse created = postService.createPost(createRequest(), author.getId());
+            login(other);
             PostUpdateRequest update = new PostUpdateRequest("수정 제목", "수정 내용", "https://s3.url/new.jpg", 5);
 
-            assertThatThrownBy(() -> postService.updatePost(created.postId(), update, other.getId()))
+            assertThatThrownBy(() -> postService.updatePost(created.postId(), update))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
                     .isEqualTo(POST_FORBIDDEN);
@@ -164,10 +168,10 @@ class PostServiceTest extends BaseIntegrationTest {
 
         @Test
         void 존재하지_않는_postId면_POST_NOT_FOUND_예외가_발생한다() {
-            User author = saveUser();
+            saveUserAndLogin();
             PostUpdateRequest update = new PostUpdateRequest("수정 제목", "수정 내용", "https://s3.url/new.jpg", 5);
 
-            assertThatThrownBy(() -> postService.updatePost(9999L, update, author.getId()))
+            assertThatThrownBy(() -> postService.updatePost(9999L, update))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
                     .isEqualTo(POST_NOT_FOUND);
@@ -179,21 +183,22 @@ class PostServiceTest extends BaseIntegrationTest {
 
         @Test
         void 작성자가_호출하면_게시글이_삭제된다() {
-            User author = saveUser();
-            PostCreateResponse created = postService.createPost(createRequest(), author.getId());
+            saveUserAndLogin();
+            PostCreateResponse created = postService.createPost(createRequest());
 
-            postService.deletePost(created.postId(), author.getId());
+            postService.deletePost(created.postId());
 
             assertThat(postRepository.findById(created.postId())).isEmpty();
         }
 
         @Test
         void 작성자가_아니면_POST_FORBIDDEN_예외가_발생한다() {
-            User author = saveUser();
+            saveUserAndLogin();
+            PostCreateResponse created = postService.createPost(createRequest());
             User other = saveOtherUser();
-            PostCreateResponse created = postService.createPost(createRequest(), author.getId());
+            login(other);
 
-            assertThatThrownBy(() -> postService.deletePost(created.postId(), other.getId()))
+            assertThatThrownBy(() -> postService.deletePost(created.postId()))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
                     .isEqualTo(POST_FORBIDDEN);
@@ -205,10 +210,10 @@ class PostServiceTest extends BaseIntegrationTest {
 
         @Test
         void 작성자가_호출하면_status가_CLOSED가_되고_openChatLink가_저장된다() {
-            User author = saveUser();
-            PostCreateResponse created = postService.createPost(createRequest(), author.getId());
+            saveUserAndLogin();
+            PostCreateResponse created = postService.createPost(createRequest());
 
-            postService.closePost(created.postId(), new PostCloseRequest(OPEN_CHAT_LINK), author.getId());
+            postService.closePost(created.postId(), new PostCloseRequest(OPEN_CHAT_LINK));
 
             Post closed = postRepository.findById(created.postId()).orElseThrow();
             assertThat(closed.getStatus()).isEqualTo(PostStatus.CLOSED);
@@ -217,12 +222,12 @@ class PostServiceTest extends BaseIntegrationTest {
 
         @Test
         void 작성자가_아니면_POST_FORBIDDEN_예외가_발생한다() {
-            User author = saveUser();
+            saveUserAndLogin();
+            PostCreateResponse created = postService.createPost(createRequest());
             User other = saveOtherUser();
-            PostCreateResponse created = postService.createPost(createRequest(), author.getId());
+            login(other);
 
-            assertThatThrownBy(() -> postService.closePost(
-                            created.postId(), new PostCloseRequest(OPEN_CHAT_LINK), other.getId()))
+            assertThatThrownBy(() -> postService.closePost(created.postId(), new PostCloseRequest(OPEN_CHAT_LINK)))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
                     .isEqualTo(POST_FORBIDDEN);
@@ -230,12 +235,12 @@ class PostServiceTest extends BaseIntegrationTest {
 
         @Test
         void 이미_마감된_게시글이면_POST_ALREADY_CLOSED_예외가_발생한다() {
-            User author = saveUser();
-            PostCreateResponse created = postService.createPost(createRequest(), author.getId());
-            postService.closePost(created.postId(), new PostCloseRequest(OPEN_CHAT_LINK), author.getId());
+            saveUserAndLogin();
+            PostCreateResponse created = postService.createPost(createRequest());
+            postService.closePost(created.postId(), new PostCloseRequest(OPEN_CHAT_LINK));
 
             assertThatThrownBy(() -> postService.closePost(
-                            created.postId(), new PostCloseRequest("https://open.kakao.com/o/another"), author.getId()))
+                            created.postId(), new PostCloseRequest("https://open.kakao.com/o/another")))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
                     .isEqualTo(POST_ALREADY_CLOSED);
@@ -246,14 +251,23 @@ class PostServiceTest extends BaseIntegrationTest {
         return new PostCreateRequest(TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
     }
 
-    private User saveUser() {
+    private User saveUserAndLogin() {
         User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
-        return userRepository.save(user);
+        User saved = userRepository.save(user);
+        login(saved);
+        return saved;
     }
 
     private User saveOtherUser() {
         User user = User.signup(
                 DORMITORY, OTHER_ROOM_NUMBER, OTHER_STUDENT_ID, OTHER_NAME, OTHER_NICKNAME, ENCODED_PASSWORD);
         return userRepository.save(user);
+    }
+
+    private void login(User user) {
+        PrincipalDetails principal = PrincipalDetails.of(user.getId(), user.getRole(), user.getVerificationStatus());
+        UsernamePasswordAuthenticationToken authentication =
+                new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
+        SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 }

@@ -1,12 +1,17 @@
 package com.hongik.benppang.global.auth.util;
 
+import static com.hongik.benppang.config.constant.TestUserConstant.*;
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
+import com.hongik.benppang.domain.user.dao.UserRepository;
 import com.hongik.benppang.domain.user.domain.Role;
+import com.hongik.benppang.domain.user.domain.User;
 import com.hongik.benppang.domain.user.domain.VerificationStatus;
 import com.hongik.benppang.global.auth.dto.PrincipalDetails;
 import com.hongik.benppang.global.exception.CustomException;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -17,25 +22,37 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 class UserUtilTest {
 
+    private final UserRepository userRepository = mock(UserRepository.class);
+    private final UserUtil userUtil = new UserUtil(userRepository);
+
     @AfterEach
     void clearSecurityContext() {
         SecurityContextHolder.clearContext();
     }
 
-    private final UserUtil userUtil = new UserUtil();
-
     @Nested
     class Principal이_PrincipalDetails일_때 {
 
         @Test
-        void getCurrent는_PrincipalDetails를_반환한다() {
+        void getCurrent는_조회된_User를_반환한다() {
+            User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
+            when(userRepository.findById(7L)).thenReturn(Optional.of(user));
             setAuthenticatedPrincipal(7L, Role.ROLE_USER, VerificationStatus.APPROVED);
 
-            PrincipalDetails current = userUtil.getCurrentUser();
+            User current = userUtil.getCurrentUser();
 
-            assertThat(current.getUserId()).isEqualTo(7L);
-            assertThat(current.getRole()).isEqualTo(Role.ROLE_USER);
-            assertThat(current.getVerificationStatus()).isEqualTo(VerificationStatus.APPROVED);
+            assertThat(current).isSameAs(user);
+        }
+
+        @Test
+        void 조회된_사용자가_없으면_AUTH_UNAUTHENTICATED_예외가_발생한다() {
+            when(userRepository.findById(7L)).thenReturn(Optional.empty());
+            setAuthenticatedPrincipal(7L, Role.ROLE_USER, VerificationStatus.APPROVED);
+
+            assertThatThrownBy(userUtil::getCurrentUser)
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(AUTH_UNAUTHENTICATED);
         }
     }
 
@@ -53,15 +70,12 @@ class UserUtilTest {
         }
 
         @Test
-        void Principal이_PrincipalDetails가_아니면_AUTH_UNAUTHENTICATED_예외가_발생한다() {
+        void Principal이_PrincipalDetails가_아니면_ClassCastException이_발생한다() {
             SecurityContextHolder.getContext()
                     .setAuthentication(new AnonymousAuthenticationToken(
                             "key", "anonymousUser", java.util.List.of(new SimpleGrantedAuthority("ROLE_ANONYMOUS"))));
 
-            assertThatThrownBy(userUtil::getCurrentUser)
-                    .isInstanceOf(CustomException.class)
-                    .extracting("errorCode")
-                    .isEqualTo(AUTH_UNAUTHENTICATED);
+            assertThatThrownBy(userUtil::getCurrentUser).isInstanceOf(ClassCastException.class);
         }
     }
 

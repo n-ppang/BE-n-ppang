@@ -7,7 +7,6 @@ import com.hongik.benppang.domain.post.dto.request.PostUpdateRequest;
 import com.hongik.benppang.domain.post.dto.response.PostCreateResponse;
 import com.hongik.benppang.domain.post.dto.response.PostDetailResponse;
 import com.hongik.benppang.domain.post.dto.response.PostListResponse;
-import com.hongik.benppang.global.auth.util.UserUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -33,7 +32,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class PostController {
 
     private final PostService postService;
-    private final UserUtil userUtil;
 
     @Operation(summary = "진행 중인 구매 목록 조회")
     @GetMapping
@@ -45,8 +43,7 @@ public class PostController {
     @Operation(summary = "구매 게시글 생성")
     @PostMapping
     public ResponseEntity<PostCreateResponse> createPost(@Valid @RequestBody PostCreateRequest request) {
-        Long authorId = userUtil.getCurrentUser().getUserId();
-        return ResponseEntity.status(HttpStatus.CREATED).body(postService.createPost(request, authorId));
+        return ResponseEntity.status(HttpStatus.CREATED).body(postService.createPost(request));
     }
 
     @Operation(summary = "구매 게시글 상세 조회")
@@ -58,24 +55,21 @@ public class PostController {
     @Operation(summary = "구매 게시글 수정")
     @PutMapping("/{postId}")
     public ResponseEntity<Void> updatePost(@PathVariable Long postId, @Valid @RequestBody PostUpdateRequest request) {
-        Long userId = userUtil.getCurrentUser().getUserId();
-        postService.updatePost(postId, request, userId);
+        postService.updatePost(postId, request);
         return ResponseEntity.ok().build();
     }
 
     @Operation(summary = "구매 게시글 삭제")
     @DeleteMapping("/{postId}")
     public ResponseEntity<Void> deletePost(@PathVariable Long postId) {
-        Long userId = userUtil.getCurrentUser().getUserId();
-        postService.deletePost(postId, userId);
+        postService.deletePost(postId);
         return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "공동구매 수동 마감 처리")
     @PostMapping("/{postId}/close")
     public ResponseEntity<Void> closePost(@PathVariable Long postId, @Valid @RequestBody PostCloseRequest request) {
-        Long userId = userUtil.getCurrentUser().getUserId();
-        postService.closePost(postId, request, userId);
+        postService.closePost(postId, request);
         return ResponseEntity.ok().build();
     }
 }

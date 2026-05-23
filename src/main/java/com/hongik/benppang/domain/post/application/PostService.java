@@ -11,8 +11,8 @@ import com.hongik.benppang.domain.post.dto.request.PostUpdateRequest;
 import com.hongik.benppang.domain.post.dto.response.PostCreateResponse;
 import com.hongik.benppang.domain.post.dto.response.PostDetailResponse;
 import com.hongik.benppang.domain.post.dto.response.PostListResponse;
-import com.hongik.benppang.domain.user.dao.UserRepository;
 import com.hongik.benppang.domain.user.domain.User;
+import com.hongik.benppang.global.auth.util.UserUtil;
 import com.hongik.benppang.global.exception.CustomException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,11 +27,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class PostService {
 
     private final PostRepository postRepository;
-    private final UserRepository userRepository;
+    private final UserUtil userUtil;
 
     @Transactional
-    public PostCreateResponse createPost(PostCreateRequest request, Long authorId) {
-        User author = userRepository.findById(authorId).orElseThrow(() -> CustomException.from(USER_NOT_FOUND));
+    public PostCreateResponse createPost(PostCreateRequest request) {
+        User author = userUtil.getCurrentUser();
         Post post = Post.create(
                 author,
                 request.title(),
@@ -40,7 +40,7 @@ public class PostService {
                 request.totalPrice(),
                 request.maxParticipants());
         postRepository.save(post);
-        log.info("게시글 생성: postId={}, authorId={}", post.getId(), authorId);
+        log.info("게시글 생성: postId={}, authorId={}", post.getId(), author.getId());
         return PostCreateResponse.of(post.getId());
     }
 
@@ -73,27 +73,30 @@ public class PostService {
     }
 
     @Transactional
-    public void updatePost(Long postId, PostUpdateRequest request, Long userId) {
+    public void updatePost(Long postId, PostUpdateRequest request) {
+        User currentUser = userUtil.getCurrentUser();
         Post post = postRepository.findById(postId).orElseThrow(() -> CustomException.from(POST_NOT_FOUND));
-        post.validateOwnedBy(userId);
+        post.validateOwnedBy(currentUser.getId());
         post.update(request.title(), request.content(), request.thumbnailUrl(), request.maxParticipants());
     }
 
     @Transactional
-    public void deletePost(Long postId, Long userId) {
+    public void deletePost(Long postId) {
+        User currentUser = userUtil.getCurrentUser();
         Post post = postRepository.findById(postId).orElseThrow(() -> CustomException.from(POST_NOT_FOUND));
-        post.validateOwnedBy(userId);
+        post.validateOwnedBy(currentUser.getId());
         post.validateDeletable();
         postRepository.delete(post);
-        log.info("게시글 삭제: postId={}, userId={}", postId, userId);
+        log.info("게시글 삭제: postId={}, userId={}", postId, currentUser.getId());
     }
 
     @Transactional
-    public void closePost(Long postId, PostCloseRequest request, Long userId) {
+    public void closePost(Long postId, PostCloseRequest request) {
+        User currentUser = userUtil.getCurrentUser();
         Post post = postRepository.findById(postId).orElseThrow(() -> CustomException.from(POST_NOT_FOUND));
-        post.validateOwnedBy(userId);
+        post.validateOwnedBy(currentUser.getId());
         post.close(request.openChatLink());
-        log.info("게시글 마감: postId={}, userId={}", postId, userId);
+        log.info("게시글 마감: postId={}, userId={}", postId, currentUser.getId());
     }
 
     private PostListResponse.Item toListItem(Post post) {
