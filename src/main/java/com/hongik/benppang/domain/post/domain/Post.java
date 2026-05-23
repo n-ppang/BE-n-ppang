@@ -1,0 +1,127 @@
+package com.hongik.benppang.domain.post.domain;
+
+import static com.hongik.benppang.global.exception.ErrorCode.*;
+
+import com.hongik.benppang.domain.common.BaseEntity;
+import com.hongik.benppang.global.exception.CustomException;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
+import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+@Getter
+@Entity
+@Table(name = "posts")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Post extends BaseEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private Long authorId;
+
+    @Column(nullable = false)
+    private String title;
+
+    @Lob
+    @Column(nullable = false)
+    private String content;
+
+    @Column(nullable = false)
+    private String thumbnailUrl;
+
+    @Column(nullable = false)
+    private Long totalPrice;
+
+    @Column(nullable = false)
+    private Integer maxParticipants;
+
+    @Column(nullable = false)
+    private Integer currentParticipants;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PostStatus status;
+
+    private String openChatLink;
+
+    private Post(
+            Long authorId,
+            String title,
+            String content,
+            String thumbnailUrl,
+            Long totalPrice,
+            Integer maxParticipants,
+            Integer currentParticipants,
+            PostStatus status,
+            String openChatLink) {
+        this.authorId = authorId;
+        this.title = title;
+        this.content = content;
+        this.thumbnailUrl = thumbnailUrl;
+        this.totalPrice = totalPrice;
+        this.maxParticipants = maxParticipants;
+        this.currentParticipants = currentParticipants;
+        this.status = status;
+        this.openChatLink = openChatLink;
+    }
+
+    public static Post create(
+            Long authorId,
+            String title,
+            String content,
+            String thumbnailUrl,
+            Long totalPrice,
+            Integer maxParticipants) {
+        return new Post(
+                authorId, title, content, thumbnailUrl, totalPrice, maxParticipants, 1, PostStatus.IN_PROGRESS, null);
+    }
+
+    public void update(String title, String content, String thumbnailUrl, Integer maxParticipants) {
+        if (status == PostStatus.CLOSED) {
+            throw CustomException.from(POST_ALREADY_CLOSED);
+        }
+        this.title = title;
+        this.content = content;
+        this.thumbnailUrl = thumbnailUrl;
+        this.maxParticipants = maxParticipants;
+    }
+
+    public void close(String openChatLink) {
+        if (status == PostStatus.CLOSED) {
+            throw CustomException.from(POST_ALREADY_CLOSED);
+        }
+        this.status = PostStatus.CLOSED;
+        this.openChatLink = openChatLink;
+    }
+
+    public void validateOwnedBy(Long userId) {
+        if (!authorId.equals(userId)) {
+            throw CustomException.from(POST_FORBIDDEN);
+        }
+    }
+
+    public void validateDeletable() {
+        if (currentParticipants > 1) {
+            throw CustomException.from(POST_HAS_PARTICIPANTS);
+        }
+    }
+
+    public void increaseParticipants() {
+        this.currentParticipants += 1;
+    }
+
+    public Long getPricePerPerson() {
+        return totalPrice / currentParticipants;
+    }
+}

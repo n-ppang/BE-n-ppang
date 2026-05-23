@@ -1,0 +1,169 @@
+package com.hongik.benppang.domain.post.domain;
+
+import static com.hongik.benppang.config.constant.TestPostConstant.*;
+import static com.hongik.benppang.global.exception.ErrorCode.*;
+import static org.assertj.core.api.Assertions.*;
+
+import com.hongik.benppang.global.exception.CustomException;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+class PostTest {
+
+    @Nested
+    class 게시글을_생성할_때 {
+
+        @Test
+        void create로_생성하면_입력값이_보관된다() {
+            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+
+            assertThat(post.getAuthorId()).isEqualTo(AUTHOR_ID);
+            assertThat(post.getTitle()).isEqualTo(TITLE);
+            assertThat(post.getContent()).isEqualTo(CONTENT);
+            assertThat(post.getThumbnailUrl()).isEqualTo(THUMBNAIL_URL);
+            assertThat(post.getTotalPrice()).isEqualTo(TOTAL_PRICE);
+            assertThat(post.getMaxParticipants()).isEqualTo(MAX_PARTICIPANTS);
+        }
+
+        @Test
+        void create로_생성하면_currentParticipants는_1로_초기화된다() {
+            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+
+            assertThat(post.getCurrentParticipants()).isEqualTo(1);
+        }
+
+        @Test
+        void create로_생성하면_status는_IN_PROGRESS로_초기화된다() {
+            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+
+            assertThat(post.getStatus()).isEqualTo(PostStatus.IN_PROGRESS);
+        }
+
+        @Test
+        void create로_생성하면_openChatLink는_null이다() {
+            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+
+            assertThat(post.getOpenChatLink()).isNull();
+        }
+    }
+
+    @Nested
+    class 게시글을_수정할_때 {
+
+        @Test
+        void update를_호출하면_제목_내용_썸네일_마감인원이_변경된다() {
+            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            String newTitle = "수정된 햇반 24개입 공동구매";
+            String newContent = "내용을 좀 바꿨습니다.";
+            String newThumbnailUrl = "https://s3.url/hetbahn_new.jpg";
+            Integer newMaxParticipants = 5;
+
+            post.update(newTitle, newContent, newThumbnailUrl, newMaxParticipants);
+
+            assertThat(post.getTitle()).isEqualTo(newTitle);
+            assertThat(post.getContent()).isEqualTo(newContent);
+            assertThat(post.getThumbnailUrl()).isEqualTo(newThumbnailUrl);
+            assertThat(post.getMaxParticipants()).isEqualTo(newMaxParticipants);
+        }
+
+        @Test
+        void 이미_마감된_게시글이면_POST_ALREADY_CLOSED_예외가_발생한다() {
+            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            post.close(OPEN_CHAT_LINK);
+
+            assertThatThrownBy(() -> post.update("새 제목", "새 내용", "url", 5))
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(POST_ALREADY_CLOSED);
+        }
+    }
+
+    @Nested
+    class 게시글을_마감할_때 {
+
+        @Test
+        void close를_호출하면_status가_CLOSED가_되고_openChatLink가_저장된다() {
+            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+
+            post.close(OPEN_CHAT_LINK);
+
+            assertThat(post.getStatus()).isEqualTo(PostStatus.CLOSED);
+            assertThat(post.getOpenChatLink()).isEqualTo(OPEN_CHAT_LINK);
+        }
+
+        @Test
+        void 이미_마감된_게시글에_다시_close를_호출하면_POST_ALREADY_CLOSED_예외가_발생한다() {
+            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            post.close(OPEN_CHAT_LINK);
+
+            assertThatThrownBy(() -> post.close("https://open.kakao.com/o/another"))
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(POST_ALREADY_CLOSED);
+        }
+    }
+
+    @Nested
+    class 소유권을_검증할_때 {
+
+        @Test
+        void 작성자_본인이_호출하면_예외가_발생하지_않는다() {
+            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+
+            assertThatNoException().isThrownBy(() -> post.validateOwnedBy(AUTHOR_ID));
+        }
+
+        @Test
+        void 다른_사용자가_호출하면_POST_FORBIDDEN_예외가_발생한다() {
+            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            Long otherUserId = 999L;
+
+            assertThatThrownBy(() -> post.validateOwnedBy(otherUserId))
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(POST_FORBIDDEN);
+        }
+    }
+
+    @Nested
+    class 삭제_가능성을_검증할_때 {
+
+        @Test
+        void 작성자만_참여한_상태_currentParticipants_1이면_예외가_발생하지_않는다() {
+            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+
+            assertThatNoException().isThrownBy(post::validateDeletable);
+        }
+
+        @Test
+        void 다른_참여자가_존재하면_POST_HAS_PARTICIPANTS_예외가_발생한다() {
+            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+            post.increaseParticipants();
+
+            assertThatThrownBy(post::validateDeletable)
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(POST_HAS_PARTICIPANTS);
+        }
+    }
+
+    @Nested
+    class 인당_가격을_계산할_때 {
+
+        @Test
+        void 총_가격을_현재_참여_인원으로_나눈_값을_반환한다() {
+            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, 24000L, MAX_PARTICIPANTS);
+
+            assertThat(post.getPricePerPerson()).isEqualTo(24000L);
+        }
+
+        @Test
+        void 참여_인원이_증가하면_인당_가격이_그에_맞춰_줄어든다() {
+            Post post = Post.create(AUTHOR_ID, TITLE, CONTENT, THUMBNAIL_URL, 24000L, MAX_PARTICIPANTS);
+            post.increaseParticipants();
+            post.increaseParticipants();
+
+            assertThat(post.getPricePerPerson()).isEqualTo(8000L);
+        }
+    }
+}
