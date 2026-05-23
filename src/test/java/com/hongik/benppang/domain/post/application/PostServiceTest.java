@@ -1,0 +1,243 @@
+package com.hongik.benppang.domain.post.application;
+
+import static com.hongik.benppang.config.constant.TestPostConstant.*;
+import static com.hongik.benppang.config.constant.TestUserConstant.*;
+import static com.hongik.benppang.global.exception.ErrorCode.*;
+import static org.assertj.core.api.Assertions.*;
+
+import com.hongik.benppang.config.helper.BaseIntegrationTest;
+import com.hongik.benppang.domain.post.dao.PostRepository;
+import com.hongik.benppang.domain.post.domain.Post;
+import com.hongik.benppang.domain.post.domain.PostStatus;
+import com.hongik.benppang.domain.post.dto.request.PostCloseRequest;
+import com.hongik.benppang.domain.post.dto.request.PostCreateRequest;
+import com.hongik.benppang.domain.post.dto.request.PostUpdateRequest;
+import com.hongik.benppang.domain.post.dto.response.PostCreateResponse;
+import com.hongik.benppang.domain.post.dto.response.PostDetailResponse;
+import com.hongik.benppang.domain.post.dto.response.PostListResponse;
+import com.hongik.benppang.domain.user.dao.UserRepository;
+import com.hongik.benppang.domain.user.domain.User;
+import com.hongik.benppang.global.exception.CustomException;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+
+class PostServiceTest extends BaseIntegrationTest {
+
+    @Autowired
+    private PostService postService;
+
+    @Autowired
+    private PostRepository postRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Nested
+    class 게시글을_생성할_때 {
+
+        @Test
+        void 정상_요청이면_게시글이_저장되고_postId가_반환된다() {
+            User author = saveUser();
+            PostCreateRequest request = createRequest();
+
+            PostCreateResponse response = postService.createPost(request, author.getId());
+
+            assertThat(response.postId()).isNotNull();
+            Post saved = postRepository.findById(response.postId()).orElseThrow();
+            assertThat(saved.getAuthorId()).isEqualTo(author.getId());
+            assertThat(saved.getTitle()).isEqualTo(TITLE);
+            assertThat(saved.getContent()).isEqualTo(CONTENT);
+            assertThat(saved.getThumbnailUrl()).isEqualTo(THUMBNAIL_URL);
+            assertThat(saved.getTotalPrice()).isEqualTo(TOTAL_PRICE);
+            assertThat(saved.getMaxParticipants()).isEqualTo(MAX_PARTICIPANTS);
+            assertThat(saved.getCurrentParticipants()).isEqualTo(1);
+            assertThat(saved.getStatus()).isEqualTo(PostStatus.IN_PROGRESS);
+        }
+    }
+
+    @Nested
+    class 게시글_목록을_조회할_때 {
+
+        @Test
+        void 페이지_정보에_맞춰_페이징된_결과가_반환된다() {
+            User author = saveUser();
+            for (int i = 0; i < 3; i++) {
+                postService.createPost(createRequest(), author.getId());
+            }
+            Pageable pageable = PageRequest.of(0, 2, Sort.by(Sort.Direction.DESC, "createdAt"));
+
+            PostListResponse response = postService.getPosts(pageable);
+
+            assertThat(response.totalElements()).isEqualTo(3L);
+            assertThat(response.totalPages()).isEqualTo(2);
+            assertThat(response.pageNumber()).isEqualTo(0);
+            assertThat(response.content()).hasSize(2);
+            assertThat(response.content().get(0).status()).isEqualTo(PostStatus.IN_PROGRESS.name());
+        }
+    }
+
+    @Nested
+    class 게시글_상세를_조회할_때 {
+
+        @Test
+        void 존재하는_게시글이면_작성자_정보_포함해_반환된다() {
+            User author = saveUser();
+            PostCreateResponse created = postService.createPost(createRequest(), author.getId());
+
+            PostDetailResponse response = postService.getPost(created.postId());
+
+            assertThat(response.postId()).isEqualTo(created.postId());
+            assertThat(response.title()).isEqualTo(TITLE);
+            assertThat(response.content()).isEqualTo(CONTENT);
+            assertThat(response.thumbnailUrl()).isEqualTo(THUMBNAIL_URL);
+            assertThat(response.totalPrice()).isEqualTo(TOTAL_PRICE);
+            assertThat(response.pricePerPerson()).isEqualTo(TOTAL_PRICE);
+            assertThat(response.currentParticipants()).isEqualTo(1);
+            assertThat(response.maxParticipants()).isEqualTo(MAX_PARTICIPANTS);
+            assertThat(response.status()).isEqualTo(PostStatus.IN_PROGRESS.name());
+            assertThat(response.author().userId()).isEqualTo(author.getId());
+            assertThat(response.author().nickname()).isEqualTo(NICKNAME);
+            assertThat(response.author().roomNumber()).isEqualTo(ROOM_NUMBER);
+            assertThat(response.createdAt()).isNotNull();
+        }
+
+        @Test
+        void 존재하지_않는_postId면_POST_NOT_FOUND_예외가_발생한다() {
+            Long missingPostId = 9999L;
+
+            assertThatThrownBy(() -> postService.getPost(missingPostId))
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(POST_NOT_FOUND);
+        }
+    }
+
+    @Nested
+    class 게시글을_수정할_때 {
+
+        @Test
+        void 작성자가_호출하면_제목_내용_썸네일_마감인원이_변경된다() {
+            User author = saveUser();
+            PostCreateResponse created = postService.createPost(createRequest(), author.getId());
+            PostUpdateRequest update = new PostUpdateRequest("수정 제목", "수정 내용", "https://s3.url/new.jpg", 5);
+
+            postService.updatePost(created.postId(), update, author.getId());
+
+            Post updated = postRepository.findById(created.postId()).orElseThrow();
+            assertThat(updated.getTitle()).isEqualTo("수정 제목");
+            assertThat(updated.getContent()).isEqualTo("수정 내용");
+            assertThat(updated.getThumbnailUrl()).isEqualTo("https://s3.url/new.jpg");
+            assertThat(updated.getMaxParticipants()).isEqualTo(5);
+        }
+
+        @Test
+        void 작성자가_아니면_POST_FORBIDDEN_예외가_발생한다() {
+            User author = saveUser();
+            User other = saveOtherUser();
+            PostCreateResponse created = postService.createPost(createRequest(), author.getId());
+            PostUpdateRequest update = new PostUpdateRequest("수정 제목", "수정 내용", "https://s3.url/new.jpg", 5);
+
+            assertThatThrownBy(() -> postService.updatePost(created.postId(), update, other.getId()))
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(POST_FORBIDDEN);
+        }
+
+        @Test
+        void 존재하지_않는_postId면_POST_NOT_FOUND_예외가_발생한다() {
+            User author = saveUser();
+            PostUpdateRequest update = new PostUpdateRequest("수정 제목", "수정 내용", "https://s3.url/new.jpg", 5);
+
+            assertThatThrownBy(() -> postService.updatePost(9999L, update, author.getId()))
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(POST_NOT_FOUND);
+        }
+    }
+
+    @Nested
+    class 게시글을_삭제할_때 {
+
+        @Test
+        void 작성자가_호출하면_게시글이_삭제된다() {
+            User author = saveUser();
+            PostCreateResponse created = postService.createPost(createRequest(), author.getId());
+
+            postService.deletePost(created.postId(), author.getId());
+
+            assertThat(postRepository.findById(created.postId())).isEmpty();
+        }
+
+        @Test
+        void 작성자가_아니면_POST_FORBIDDEN_예외가_발생한다() {
+            User author = saveUser();
+            User other = saveOtherUser();
+            PostCreateResponse created = postService.createPost(createRequest(), author.getId());
+
+            assertThatThrownBy(() -> postService.deletePost(created.postId(), other.getId()))
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(POST_FORBIDDEN);
+        }
+    }
+
+    @Nested
+    class 게시글을_마감할_때 {
+
+        @Test
+        void 작성자가_호출하면_status가_CLOSED가_되고_openChatLink가_저장된다() {
+            User author = saveUser();
+            PostCreateResponse created = postService.createPost(createRequest(), author.getId());
+
+            postService.closePost(created.postId(), new PostCloseRequest(OPEN_CHAT_LINK), author.getId());
+
+            Post closed = postRepository.findById(created.postId()).orElseThrow();
+            assertThat(closed.getStatus()).isEqualTo(PostStatus.CLOSED);
+            assertThat(closed.getOpenChatLink()).isEqualTo(OPEN_CHAT_LINK);
+        }
+
+        @Test
+        void 작성자가_아니면_POST_FORBIDDEN_예외가_발생한다() {
+            User author = saveUser();
+            User other = saveOtherUser();
+            PostCreateResponse created = postService.createPost(createRequest(), author.getId());
+
+            assertThatThrownBy(() -> postService.closePost(
+                            created.postId(), new PostCloseRequest(OPEN_CHAT_LINK), other.getId()))
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(POST_FORBIDDEN);
+        }
+
+        @Test
+        void 이미_마감된_게시글이면_POST_ALREADY_CLOSED_예외가_발생한다() {
+            User author = saveUser();
+            PostCreateResponse created = postService.createPost(createRequest(), author.getId());
+            postService.closePost(created.postId(), new PostCloseRequest(OPEN_CHAT_LINK), author.getId());
+
+            assertThatThrownBy(() -> postService.closePost(
+                            created.postId(), new PostCloseRequest("https://open.kakao.com/o/another"), author.getId()))
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(POST_ALREADY_CLOSED);
+        }
+    }
+
+    private PostCreateRequest createRequest() {
+        return new PostCreateRequest(TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+    }
+
+    private User saveUser() {
+        User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
+        return userRepository.save(user);
+    }
+
+    private User saveOtherUser() {
+        User user = User.signup(DORMITORY, "202호", "C999999", "다른이름", "다른닉네임", ENCODED_PASSWORD);
+        return userRepository.save(user);
+    }
+}
