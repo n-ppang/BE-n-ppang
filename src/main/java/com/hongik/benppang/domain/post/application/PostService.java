@@ -47,29 +47,14 @@ public class PostService {
     @Transactional(readOnly = true)
     public PostListResponse getPosts(Pageable pageable) {
         Page<Post> page = postRepository.findAllByStatus(PostStatus.IN_PROGRESS, pageable);
-        return PostListResponse.of(
-                page.getContent().stream().map(this::toListItem).toList(),
-                page.getNumber(),
-                page.getTotalPages(),
-                page.getTotalElements());
+        return PostListResponse.of(page.getContent(), page.getNumber(), page.getTotalPages(), page.getTotalElements());
     }
 
     @Transactional(readOnly = true)
     public PostDetailResponse getPost(Long postId) {
         Post post = postRepository.findByIdFetch(postId).orElseThrow(() -> CustomException.from(POST_NOT_FOUND));
         User author = post.getAuthor();
-        return PostDetailResponse.of(
-                post.getId(),
-                post.getTitle(),
-                post.getContent(),
-                post.getThumbnailUrl(),
-                post.getTotalPrice(),
-                post.getPricePerPerson(),
-                post.getCurrentParticipants(),
-                post.getMaxParticipants(),
-                post.getStatus().name(),
-                new PostDetailResponse.Author(author.getId(), author.getNickname(), author.getRoomNumber()),
-                post.getCreatedAt());
+        return PostDetailResponse.of(post, author);
     }
 
     @Transactional
@@ -77,7 +62,10 @@ public class PostService {
         User currentUser = userUtil.getCurrentUser();
         Post post = postRepository.findById(postId).orElseThrow(() -> CustomException.from(POST_NOT_FOUND));
         post.validateOwnedBy(currentUser.getId());
+
         post.update(request.title(), request.content(), request.thumbnailUrl(), request.maxParticipants());
+        postRepository.save(post);
+        log.info("게시글 수정 성공: postId={}", post.getId());
     }
 
     @Transactional
@@ -86,8 +74,9 @@ public class PostService {
         Post post = postRepository.findById(postId).orElseThrow(() -> CustomException.from(POST_NOT_FOUND));
         post.validateOwnedBy(currentUser.getId());
         post.validateDeletable();
+
         postRepository.delete(post);
-        log.info("게시글 삭제: postId={}, userId={}", postId, currentUser.getId());
+        log.info("게시글 삭제 완료: postId={}, userId={}", postId, currentUser.getId());
     }
 
     @Transactional
@@ -95,21 +84,9 @@ public class PostService {
         User currentUser = userUtil.getCurrentUser();
         Post post = postRepository.findById(postId).orElseThrow(() -> CustomException.from(POST_NOT_FOUND));
         post.validateOwnedBy(currentUser.getId());
-        post.close(request.openChatLink());
-        log.info("게시글 마감: postId={}, userId={}", postId, currentUser.getId());
-    }
 
-    private PostListResponse.Item toListItem(Post post) {
-        return new PostListResponse.Item(
-                post.getId(),
-                post.getTitle(),
-                post.getThumbnailUrl(),
-                post.getTotalPrice(),
-                post.getPricePerPerson(),
-                post.getCurrentParticipants(),
-                post.getMaxParticipants(),
-                0,
-                post.getStatus().name(),
-                post.getCreatedAt());
+        post.close(request.openChatLink());
+        postRepository.save(post);
+        log.info("게시글 마감: postId={}, userId={}", postId, currentUser.getId());
     }
 }
