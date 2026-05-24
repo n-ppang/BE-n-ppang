@@ -19,7 +19,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @Entity
 @Table(
-        name = "post_participations",
+        name = "participations",
         uniqueConstraints =
                 @UniqueConstraint(
                         name = "uk_post_user",
