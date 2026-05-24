@@ -74,6 +74,9 @@
         - 쓰기 메서드: `@Transactional`
         - 조회 메서드: `@Transactional(readOnly = true)` (조회가 한 건이라도 메서드 시작-종료까지 트랜잭션 범위 유지)
 - DB 확인이 필요한 입력 값 검증 (예: 요청 id 검증)
+- 엔티티 상태 변경 시에는 JPA 변경 감지(dirty checking)에만 의존하지 않고 반드시 `repository.save()`를 명시적으로 호출
+    - 이유: 트랜잭션 경계, 영속성 컨텍스트 동작, AOP 순서(예: `@DistributedLock`이 트랜잭션보다 먼저 종료) 등에 따라 변경 감지가 의도대로 동작하지 않을 수 있음
+    - 이유: 명시적인 `save()` 호출은 "여기서 영속화가 일어난다"는 의도를 코드로 드러내 가독성과 안전성을 높임
 
 ### API (Controller)
 

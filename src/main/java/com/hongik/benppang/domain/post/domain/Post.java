@@ -122,8 +122,28 @@ public class Post extends BaseEntity {
         }
     }
 
+    public boolean isAuthor(Long userId) {
+        return author.getId().equals(userId);
+    }
+
     public void increaseParticipants() {
+        if (status == PostStatus.CLOSED) {
+            throw CustomException.from(POST_ALREADY_CLOSED);
+        }
+        if (currentParticipants >= maxParticipants) {
+            throw CustomException.from(POST_MAX_PARTICIPANTS_REACHED);
+        }
         this.currentParticipants += 1;
+    }
+
+    public void decreaseParticipants() {
+        if (status == PostStatus.CLOSED) {
+            throw CustomException.from(POST_ALREADY_CLOSED);
+        }
+        if (currentParticipants <= 1) {
+            throw CustomException.from(POST_HAS_NO_PARTICIPANTS_TO_DECREASE);
+        }
+        this.currentParticipants -= 1;
     }
 
     public Long getPricePerPerson() {

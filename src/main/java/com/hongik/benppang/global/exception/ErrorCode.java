@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
     SERVER_ERROR(INTERNAL_SERVER_ERROR, "서버 에러가 발생했습니다. 관리자에게 문의 바랍니다."),
     INVALID_INPUT_VALUE(BAD_REQUEST, "입력값이 올바르지 않습니다."),
+    LOCK_ACQUIRE_FAILED(CONFLICT, "요청이 많아 처리에 실패했습니다. 잠시 후 다시 시도해 주세요."),
 
     DATA_INTEGRITY_VIOLATION(CONFLICT, "데이터 제약 조건을 위반했습니다."),
 
@@ -32,7 +33,12 @@ public enum ErrorCode {
     POST_FORBIDDEN(FORBIDDEN, "게시글에 대한 권한이 없습니다."),
     POST_ALREADY_CLOSED(CONFLICT, "이미 마감된 게시글입니다."),
     POST_HAS_PARTICIPANTS(CONFLICT, "참여자가 존재하여 삭제할 수 없습니다."),
-    POST_MAX_PARTICIPANTS_INVALID(CONFLICT, "마감 인원은 현재 참여 인원보다 작을 수 없습니다.");
+    POST_MAX_PARTICIPANTS_INVALID(CONFLICT, "마감 인원은 현재 참여 인원보다 작을 수 없습니다."),
+    POST_MAX_PARTICIPANTS_REACHED(CONFLICT, "이미 모집 인원이 마감되었습니다."),
+    POST_HAS_NO_PARTICIPANTS_TO_DECREASE(CONFLICT, "감소시킬 참여 인원이 없습니다."),
+
+    PARTICIPATION_ALREADY_EXISTS(CONFLICT, "이미 참여 중인 공동구매입니다."),
+    PARTICIPATION_NOT_FOUND(NOT_FOUND, "참여 내역을 찾을 수 없습니다.");
 
     private final HttpStatus status;
     private final String message;
