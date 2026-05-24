@@ -1,6 +1,6 @@
 package com.hongik.benppang.config.helper;
 
-import com.hongik.benppang.domain.image.dao.ImageStorage;
+import com.hongik.benppang.domain.image.infra.ImageStorage;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

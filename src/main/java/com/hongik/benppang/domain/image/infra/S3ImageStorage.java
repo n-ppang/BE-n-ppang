@@ -1,4 +1,4 @@
-package com.hongik.benppang.domain.image.dao;
+package com.hongik.benppang.domain.image.infra;
 
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 

@@ -12,6 +12,6 @@ image:
   storage: ${IMAGE_STORAGE:s3}
   max-bytes: ${IMAGE_MAX_BYTES:5242880}
   s3:
-    bucket: ${AWS_S3_BUCKET:n-ppang-images}
+    bucket: ${AWS_S3_BUCKET:}
     region: ${AWS_S3_REGION:ap-northeast-2}
-    public-base-url: ${AWS_S3_PUBLIC_BASE_URL:https://n-ppang-images.s3.ap-northeast-2.amazonaws.com}
+    public-base-url: ${AWS_S3_PUBLIC_BASE_URL:}

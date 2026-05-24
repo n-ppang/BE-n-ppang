@@ -1,4 +1,4 @@
-package com.hongik.benppang.domain.image.dao;
+package com.hongik.benppang.domain.image.infra;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
