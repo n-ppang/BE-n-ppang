@@ -259,7 +259,8 @@ class ParticipationServiceTest extends BaseIntegrationTest {
     }
 
     private User saveThirdUserAndLogin() {
-        User user = User.signup(DORMITORY, "303호", "C333333", "세번째", "세번쓰", ENCODED_PASSWORD);
+        User user = User.signup(
+                DORMITORY, THIRD_ROOM_NUMBER, THIRD_STUDENT_ID, THIRD_NAME, THIRD_NICKNAME, ENCODED_PASSWORD);
         User saved = userRepository.save(user);
         login(saved);
         return saved;

@@ -15,5 +15,10 @@ public final class TestUserConstant {
     public static final String OTHER_NAME = "다른이름";
     public static final String OTHER_NICKNAME = "다른닉네임";
 
+    public static final String THIRD_ROOM_NUMBER = "303호";
+    public static final String THIRD_STUDENT_ID = "C333333";
+    public static final String THIRD_NAME = "세번째";
+    public static final String THIRD_NICKNAME = "세번쓰";
+
     private TestUserConstant() {}
 }
