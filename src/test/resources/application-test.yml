@@ -14,3 +14,7 @@ spring:
 jwt:
   secret: test-jwt-secret-for-integration-tests-with-enough-length!!
   expiration-seconds: 3600
+
+image:
+  storage: fake
+  max-bytes: 5242880

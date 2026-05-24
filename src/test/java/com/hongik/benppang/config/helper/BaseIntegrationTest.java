@@ -10,7 +10,7 @@ import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@Import(DatabaseCleaner.class)
+@Import({DatabaseCleaner.class, FakeImageStorage.class})
 public abstract class BaseIntegrationTest {
 
     @Autowired
