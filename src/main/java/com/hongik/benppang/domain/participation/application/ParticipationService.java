@@ -37,7 +37,11 @@ public class ParticipationService {
         }
 
         post.increaseParticipants();
-        Participation participation = participationRepository.save(Participation.create(post, currentUser));
+        postRepository.save(post);
+
+        Participation participation = Participation.create(post, currentUser);
+        participationRepository.save(participation);
+
         log.info("공동구매 참여: postId={}, userId={}", postId, currentUser.getId());
         return ParticipationCreateResponse.of(participation.getId());
     }
@@ -47,12 +51,15 @@ public class ParticipationService {
     public void cancelParticipation(Long postId) {
         User currentUser = userUtil.getCurrentUser();
         Post post = postRepository.findById(postId).orElseThrow(() -> CustomException.from(POST_NOT_FOUND));
+
+        post.decreaseParticipants();
+        postRepository.save(post);
+
         Participation participation = participationRepository
                 .findByPost_IdAndUser_Id(postId, currentUser.getId())
                 .orElseThrow(() -> CustomException.from(PARTICIPATION_NOT_FOUND));
-
-        post.decreaseParticipants();
         participationRepository.delete(participation);
+
         log.info("공동구매 참여 취소: postId={}, userId={}", postId, currentUser.getId());
     }
 }
