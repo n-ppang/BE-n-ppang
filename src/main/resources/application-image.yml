@@ -9,7 +9,6 @@ spring:
       max-request-size: 5MB
 
 image:
-  storage: ${IMAGE_STORAGE:s3}
   max-bytes: ${IMAGE_MAX_BYTES:5242880}
   s3:
     bucket: ${AWS_S3_BUCKET:}

@@ -1,4 +1,4 @@
-package com.hongik.benppang.domain.image.infra;
+package com.hongik.benppang.infra.s3.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

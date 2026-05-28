@@ -1,25 +1,23 @@
-package com.hongik.benppang.domain.image.infra;
+package com.hongik.benppang.infra.s3.client;
 
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 
 import com.hongik.benppang.global.exception.CustomException;
+import com.hongik.benppang.infra.s3.config.S3Properties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.sync.RequestBody;
-import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 @Slf4j
 @Component
-@ConditionalOnProperty(name = "image.storage", havingValue = "s3", matchIfMissing = true)
 @RequiredArgsConstructor
-public class S3ImageStorage implements ImageStorage {
+public class S3ClientImpl implements S3Client {
 
     private final S3Properties s3Properties;
-    private final S3Client s3Client;
+    private final software.amazon.awssdk.services.s3.S3Client s3Client;
 
     @Override
     public String upload(String key, byte[] bytes, String contentType) {

@@ -5,8 +5,8 @@ import static com.hongik.benppang.global.exception.ErrorCode.*;
 import com.hongik.benppang.domain.image.domain.ImageType;
 import com.hongik.benppang.domain.image.domain.ImageValidator;
 import com.hongik.benppang.domain.image.dto.response.ImageUploadResponse;
-import com.hongik.benppang.domain.image.infra.ImageStorage;
 import com.hongik.benppang.global.exception.CustomException;
+import com.hongik.benppang.infra.s3.client.S3Client;
 import java.io.IOException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -20,14 +20,14 @@ import org.springframework.web.multipart.MultipartFile;
 public class ImageService {
 
     private final ImageValidator imageValidator;
-    private final ImageStorage imageStorage;
+    private final S3Client s3Client;
 
     public ImageUploadResponse upload(MultipartFile file, ImageType type) {
         String extension = imageValidator.validate(file);
 
         String key = type.getFolderPrefix() + "/" + UUID.randomUUID() + "." + extension;
         byte[] bytes = readBytes(file);
-        String url = imageStorage.upload(key, bytes, file.getContentType());
+        String url = s3Client.upload(key, bytes, file.getContentType());
 
         log.info("이미지 업로드 완료: type={}, key={}, url={}", type, key, url);
         return ImageUploadResponse.of(url);

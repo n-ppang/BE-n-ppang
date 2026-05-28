@@ -5,18 +5,16 @@ import static com.hongik.benppang.global.exception.ErrorCode.*;
 import com.hongik.benppang.global.exception.CustomException;
 import java.util.Locale;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
 
+@RequiredArgsConstructor
 public class ImageValidator {
 
     private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of("image/jpeg", "image/png");
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of("jpg", "jpeg", "png");
 
     private final long maxBytes;
-
-    public ImageValidator(long maxBytes) {
-        this.maxBytes = maxBytes;
-    }
 
     public String validate(MultipartFile file) {
         if (file == null || file.isEmpty()) {
