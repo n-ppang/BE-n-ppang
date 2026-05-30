@@ -8,4 +8,5 @@ spring:
       prod: prod, datasource
     include:
       - auth
+      - image
     active: ${SPRING_PROFILES_ACTIVE:local}

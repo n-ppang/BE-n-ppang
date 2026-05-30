@@ -1,0 +1,44 @@
+package com.hongik.benppang.domain.image.application;
+
+import static com.hongik.benppang.global.exception.ErrorCode.*;
+
+import com.hongik.benppang.domain.image.domain.ImageType;
+import com.hongik.benppang.domain.image.domain.ImageValidator;
+import com.hongik.benppang.domain.image.dto.response.ImageUploadResponse;
+import com.hongik.benppang.global.exception.CustomException;
+import com.hongik.benppang.infra.s3.client.S3Client;
+import java.io.IOException;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ImageService {
+
+    private final ImageValidator imageValidator;
+    private final S3Client s3Client;
+
+    public ImageUploadResponse upload(MultipartFile file, ImageType type) {
+        String extension = imageValidator.validate(file);
+
+        String key = type.getFolderPrefix() + "/" + UUID.randomUUID() + "." + extension;
+        byte[] bytes = readBytes(file);
+        String url = s3Client.upload(key, bytes, file.getContentType());
+
+        log.info("이미지 업로드 완료: type={}, key={}, url={}", type, key, url);
+        return ImageUploadResponse.of(url);
+    }
+
+    private byte[] readBytes(MultipartFile file) {
+        try {
+            return file.getBytes();
+        } catch (IOException e) {
+            log.error("이미지 파일 읽기 실패", e);
+            throw CustomException.from(IMAGE_UPLOAD_FAILED);
+        }
+    }
+}

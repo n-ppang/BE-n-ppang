@@ -89,6 +89,8 @@ public class WebSecurityConfig {
                 .authenticated()
                 .requestMatchers(POST, "/verifications")
                 .authenticated()
+                .requestMatchers(POST, "/images")
+                .authenticated()
                 // 그 외 모든 요청: 인증 완료(APPROVED) 또는 관리자만 가능
                 .anyRequest()
                 .hasAnyAuthority(AUTHORITY_APPROVED, AUTHORITY_ROLE_ADMIN));

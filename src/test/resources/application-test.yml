@@ -14,3 +14,10 @@ spring:
 jwt:
   secret: test-jwt-secret-for-integration-tests-with-enough-length!!
   expiration-seconds: 3600
+
+image:
+  max-bytes: 5242880
+  s3:
+    credentials:
+      access-key: test-access-key
+      secret-key: test-secret-key

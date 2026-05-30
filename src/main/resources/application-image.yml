@@ -1,0 +1,19 @@
+spring:
+  config:
+    activate:
+      on-profile: image
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+
+image:
+  max-bytes: ${IMAGE_MAX_BYTES:5242880}
+  s3:
+    bucket: ${AWS_S3_BUCKET:}
+    region: ${AWS_S3_REGION:ap-northeast-2}
+    public-base-url: ${AWS_S3_PUBLIC_BASE_URL:}
+    credentials:
+      access-key: ${AWS_ACCESS_KEY:}
+      secret-key: ${AWS_SECRET_KEY:}

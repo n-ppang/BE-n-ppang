@@ -38,7 +38,12 @@ public enum ErrorCode {
     POST_HAS_NO_PARTICIPANTS_TO_DECREASE(CONFLICT, "감소시킬 참여 인원이 없습니다."),
 
     PARTICIPATION_ALREADY_EXISTS(CONFLICT, "이미 참여 중인 공동구매입니다."),
-    PARTICIPATION_NOT_FOUND(NOT_FOUND, "참여 내역을 찾을 수 없습니다.");
+    PARTICIPATION_NOT_FOUND(NOT_FOUND, "참여 내역을 찾을 수 없습니다."),
+
+    IMAGE_INVALID_FILE(BAD_REQUEST, "업로드할 이미지 파일이 비어 있습니다."),
+    IMAGE_INVALID_FORMAT(BAD_REQUEST, "지원하지 않는 이미지 형식입니다. (jpg, png만 허용)"),
+    IMAGE_SIZE_EXCEEDED(BAD_REQUEST, "이미지 크기가 허용 한도를 초과했습니다."),
+    IMAGE_UPLOAD_FAILED(INTERNAL_SERVER_ERROR, "이미지 업로드에 실패했습니다.");
 
     private final HttpStatus status;
     private final String message;
