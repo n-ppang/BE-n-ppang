@@ -9,7 +9,6 @@ import com.hongik.benppang.config.helper.BaseIntegrationTest;
 import com.hongik.benppang.domain.post.dao.PostRepository;
 import com.hongik.benppang.domain.post.domain.Post;
 import com.hongik.benppang.domain.post.domain.PostStatus;
-import com.hongik.benppang.domain.post.dto.request.PostCloseRequest;
 import com.hongik.benppang.domain.post.dto.request.PostCreateRequest;
 import com.hongik.benppang.domain.post.dto.request.PostUpdateRequest;
 import com.hongik.benppang.domain.post.dto.response.PostCreateResponse;
@@ -59,6 +58,7 @@ class PostServiceTest extends BaseIntegrationTest {
             assertThat(saved.getMaxParticipants()).isEqualTo(MAX_PARTICIPANTS);
             assertThat(saved.getCurrentParticipants()).isEqualTo(1);
             assertThat(saved.getStatus()).isEqualTo(PostStatus.IN_PROGRESS);
+            assertThat(saved.getOpenChatLink()).isEqualTo(OPEN_CHAT_LINK);
         }
     }
 
@@ -102,7 +102,7 @@ class PostServiceTest extends BaseIntegrationTest {
             saveUserAndLogin();
             PostCreateResponse open = postService.createPost(createRequest());
             PostCreateResponse closed = postService.createPost(createRequest());
-            postService.closePost(closed.postId(), new PostCloseRequest(OPEN_CHAT_LINK));
+            postService.closePost(closed.postId());
             Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
 
             PostListResponse response = postService.getPosts(pageable);
@@ -128,10 +128,11 @@ class PostServiceTest extends BaseIntegrationTest {
             assertThat(response.content()).isEqualTo(CONTENT);
             assertThat(response.thumbnailUrl()).isEqualTo(THUMBNAIL_URL);
             assertThat(response.totalPrice()).isEqualTo(TOTAL_PRICE);
-            assertThat(response.pricePerPerson()).isEqualTo(TOTAL_PRICE);
+            assertThat(response.pricePerPerson()).isEqualTo(TOTAL_PRICE / MAX_PARTICIPANTS);
             assertThat(response.currentParticipants()).isEqualTo(1);
             assertThat(response.maxParticipants()).isEqualTo(MAX_PARTICIPANTS);
             assertThat(response.status()).isEqualTo(PostStatus.IN_PROGRESS.name());
+            assertThat(response.openChatLink()).isEqualTo(OPEN_CHAT_LINK);
             assertThat(response.author().userId()).isEqualTo(author.getId());
             assertThat(response.author().nickname()).isEqualTo(NICKNAME);
             assertThat(response.author().roomNumber()).isEqualTo(ROOM_NUMBER);
@@ -153,10 +154,10 @@ class PostServiceTest extends BaseIntegrationTest {
     class 게시글을_수정할_때 {
 
         @Test
-        void 작성자가_호출하면_제목_내용_썸네일_마감인원이_변경된다() {
+        void 작성자가_호출하면_제목_내용_썸네일_총가격_마감인원이_변경된다() {
             saveUserAndLogin();
             PostCreateResponse created = postService.createPost(createRequest());
-            PostUpdateRequest update = new PostUpdateRequest("수정 제목", "수정 내용", "https://s3.url/new.jpg", 5);
+            PostUpdateRequest update = new PostUpdateRequest("수정 제목", "수정 내용", "https://s3.url/new.jpg", 30000L, 5);
 
             postService.updatePost(created.postId(), update);
 
@@ -164,6 +165,7 @@ class PostServiceTest extends BaseIntegrationTest {
             assertThat(updated.getTitle()).isEqualTo("수정 제목");
             assertThat(updated.getContent()).isEqualTo("수정 내용");
             assertThat(updated.getThumbnailUrl()).isEqualTo("https://s3.url/new.jpg");
+            assertThat(updated.getTotalPrice()).isEqualTo(30000L);
             assertThat(updated.getMaxParticipants()).isEqualTo(5);
         }
 
@@ -173,7 +175,7 @@ class PostServiceTest extends BaseIntegrationTest {
             PostCreateResponse created = postService.createPost(createRequest());
             User other = saveOtherUser();
             login(other);
-            PostUpdateRequest update = new PostUpdateRequest("수정 제목", "수정 내용", "https://s3.url/new.jpg", 5);
+            PostUpdateRequest update = new PostUpdateRequest("수정 제목", "수정 내용", "https://s3.url/new.jpg", 30000L, 5);
 
             assertThatThrownBy(() -> postService.updatePost(created.postId(), update))
                     .isInstanceOf(CustomException.class)
@@ -184,7 +186,7 @@ class PostServiceTest extends BaseIntegrationTest {
         @Test
         void 존재하지_않는_postId면_POST_NOT_FOUND_예외가_발생한다() {
             saveUserAndLogin();
-            PostUpdateRequest update = new PostUpdateRequest("수정 제목", "수정 내용", "https://s3.url/new.jpg", 5);
+            PostUpdateRequest update = new PostUpdateRequest("수정 제목", "수정 내용", "https://s3.url/new.jpg", 30000L, 5);
 
             assertThatThrownBy(() -> postService.updatePost(9999L, update))
                     .isInstanceOf(CustomException.class)
@@ -224,11 +226,11 @@ class PostServiceTest extends BaseIntegrationTest {
     class 게시글을_마감할_때 {
 
         @Test
-        void 작성자가_호출하면_status가_CLOSED가_되고_openChatLink가_저장된다() {
+        void 작성자가_호출하면_status가_CLOSED가_된다() {
             saveUserAndLogin();
             PostCreateResponse created = postService.createPost(createRequest());
 
-            postService.closePost(created.postId(), new PostCloseRequest(OPEN_CHAT_LINK));
+            postService.closePost(created.postId());
 
             Post closed = postRepository.findById(created.postId()).orElseThrow();
             assertThat(closed.getStatus()).isEqualTo(PostStatus.CLOSED);
@@ -242,7 +244,7 @@ class PostServiceTest extends BaseIntegrationTest {
             User other = saveOtherUser();
             login(other);
 
-            assertThatThrownBy(() -> postService.closePost(created.postId(), new PostCloseRequest(OPEN_CHAT_LINK)))
+            assertThatThrownBy(() -> postService.closePost(created.postId()))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
                     .isEqualTo(POST_FORBIDDEN);
@@ -252,10 +254,9 @@ class PostServiceTest extends BaseIntegrationTest {
         void 이미_마감된_게시글이면_POST_ALREADY_CLOSED_예외가_발생한다() {
             saveUserAndLogin();
             PostCreateResponse created = postService.createPost(createRequest());
-            postService.closePost(created.postId(), new PostCloseRequest(OPEN_CHAT_LINK));
+            postService.closePost(created.postId());
 
-            assertThatThrownBy(() -> postService.closePost(
-                            created.postId(), new PostCloseRequest("https://open.kakao.com/o/another")))
+            assertThatThrownBy(() -> postService.closePost(created.postId()))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
                     .isEqualTo(POST_ALREADY_CLOSED);
@@ -263,7 +264,7 @@ class PostServiceTest extends BaseIntegrationTest {
     }
 
     private PostCreateRequest createRequest() {
-        return new PostCreateRequest(TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+        return new PostCreateRequest(TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS, OPEN_CHAT_LINK);
     }
 
     private User saveUserAndLogin() {

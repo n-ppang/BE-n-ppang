@@ -207,7 +207,7 @@ class LikeServiceTest extends BaseIntegrationTest {
     }
 
     private PostCreateRequest createPostRequest() {
-        return new PostCreateRequest(TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+        return new PostCreateRequest(TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS, OPEN_CHAT_LINK);
     }
 
     private User saveUserAndLogin() {
