@@ -91,6 +91,14 @@ public class User extends BaseEntity {
         this.password = newEncodedPassword;
     }
 
+    public void markVerificationPending() {
+        this.verificationStatus = VerificationStatus.PENDING;
+    }
+
+    public boolean isVerificationApproved() {
+        return this.verificationStatus == VerificationStatus.APPROVED;
+    }
+
     public void approveVerification() {
         this.verificationStatus = VerificationStatus.APPROVED;
     }
