@@ -142,6 +142,23 @@ class CommentServiceTest extends BaseIntegrationTest {
         }
     }
 
+    @Nested
+    class 댓글이_있는_게시글을_삭제할_때 {
+
+        @Test
+        void 게시글과_연관된_댓글이_함께_삭제된다() {
+            saveUserAndLogin();
+            PostCreateResponse created = postService.createPost(createPostRequest());
+            saveOtherUserAndLogin();
+            commentService.createComment(created.postId(), new CommentCreateRequest(COMMENT_CONTENT, null));
+            loginAsAuthor();
+
+            postService.deletePost(created.postId());
+
+            assertThat(commentRepository.findAllByPostIdFetch(created.postId())).isEmpty();
+        }
+    }
+
     private PostCreateRequest createPostRequest() {
         return new PostCreateRequest(TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
     }

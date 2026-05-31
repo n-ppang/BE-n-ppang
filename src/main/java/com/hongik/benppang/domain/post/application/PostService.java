@@ -2,6 +2,7 @@ package com.hongik.benppang.domain.post.application;
 
 import static com.hongik.benppang.global.exception.ErrorCode.*;
 
+import com.hongik.benppang.domain.comment.dao.CommentRepository;
 import com.hongik.benppang.domain.like.dao.LikeRepository;
 import com.hongik.benppang.domain.post.dao.PostRepository;
 import com.hongik.benppang.domain.post.domain.Post;
@@ -31,6 +32,7 @@ public class PostService {
 
     private final PostRepository postRepository;
     private final LikeRepository likeRepository;
+    private final CommentRepository commentRepository;
     private final UserUtil userUtil;
 
     @Transactional
@@ -82,6 +84,7 @@ public class PostService {
         post.validateDeletable();
 
         likeRepository.deleteAllByPost_Id(postId);
+        commentRepository.deleteAllByPost_Id(postId);
         postRepository.delete(post);
         log.info("게시글 삭제 완료: postId={}, userId={}", postId, currentUser.getId());
     }

@@ -11,4 +11,6 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     @Query("select c from Comment c join fetch c.author left join fetch c.taggedUser join c.post p "
             + "where p.id = :postId order by c.createdAt asc")
     List<Comment> findAllByPostIdFetch(@Param("postId") Long postId);
+
+    void deleteAllByPost_Id(Long postId);
 }
