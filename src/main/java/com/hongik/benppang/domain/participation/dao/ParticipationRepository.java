@@ -14,6 +14,7 @@ public interface ParticipationRepository extends JpaRepository<Participation, Lo
 
     Optional<Participation> findByPost_IdAndUser_Id(Long postId, Long userId);
 
-    @Query("select p.post from Participation p where p.user.id = :userId order by p.createdAt desc")
+    @Query("select po from Participation p join p.post po join p.user u "
+            + "where u.id = :userId order by p.createdAt desc")
     List<Post> findParticipatedPostsByUserId(@Param("userId") Long userId);
 }

@@ -32,15 +32,7 @@ public class UserService {
     @Transactional(readOnly = true)
     public UserMeResponse getMe() {
         User user = userUtil.getCurrentUser();
-        return UserMeResponse.of(
-                user.getId(),
-                user.getStudentId(),
-                user.getName(),
-                user.getNickname(),
-                user.getDormitory(),
-                user.getRoomNumber(),
-                user.getRole().name(),
-                user.getVerificationStatus().name());
+        return UserMeResponse.from(user);
     }
 
     @Transactional
