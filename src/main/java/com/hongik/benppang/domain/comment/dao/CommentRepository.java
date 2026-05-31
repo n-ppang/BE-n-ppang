@@ -1,0 +1,14 @@
+package com.hongik.benppang.domain.comment.dao;
+
+import com.hongik.benppang.domain.comment.domain.Comment;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface CommentRepository extends JpaRepository<Comment, Long> {
+
+    @Query("select c from Comment c join fetch c.author left join fetch c.taggedUser "
+            + "where c.post.id = :postId order by c.createdAt asc")
+    List<Comment> findAllByPostIdFetch(@Param("postId") Long postId);
+}
