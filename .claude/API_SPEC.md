@@ -200,6 +200,40 @@
 
 - **Response (200 OK)**: *(Empty Body)*
 
+### 3.4 기숙사 인증 요청 목록 조회 (어드민)
+
+- **Method & Endpoint**: `GET /admin/verifications`
+- **Query Parameter**: `?status=PENDING&page=0&size=20`
+  - `status`: 선택, 생략 시 전체 조회. 값: `PENDING` | `APPROVED` | `REJECTED`
+  - `page`, `size`: 선택, 페이징. 정렬은 항상 최신순(`createdAt desc`) 고정이며 정렬 파라미터는 무시된다.
+- **설명**: 어드민이 검토를 위해 기숙사 인증 요청 목록을 최신순으로 조회한다. 각 항목은 신청자 정보와 증빙 이미지를 포함한다.
+- **Response (200 OK)**:
+
+```
+{
+  "content": [
+    {
+      "verificationId": 1,
+      "imageUrl": "https://s3.bucket.url/images/verify.png",
+      "status": "PENDING",
+      "rejectReason": null,
+      "createdAt": "2026-05-13T12:00:00",
+      "user": {
+        "userId": 1,
+        "studentId": "C123456",
+        "name": "홍길동",
+        "nickname": "길동쓰",
+        "dormitory": "제2기숙사",
+        "roomNumber": "101호"
+      }
+    }
+  ],
+  "pageNumber": 0,
+  "totalPages": 5,
+  "totalElements": 100
+}
+```
+
 ## 4. 공동구매 게시글 (Post)
 
 ### 4.1 진행 중인 구매 목록 조회

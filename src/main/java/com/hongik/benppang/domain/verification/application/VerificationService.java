@@ -10,10 +10,14 @@ import com.hongik.benppang.domain.verification.domain.Verification;
 import com.hongik.benppang.domain.verification.dto.request.VerificationCreateRequest;
 import com.hongik.benppang.domain.verification.dto.request.VerificationRejectRequest;
 import com.hongik.benppang.domain.verification.dto.response.VerificationCreateResponse;
+import com.hongik.benppang.domain.verification.dto.response.VerificationListResponse;
 import com.hongik.benppang.global.exception.CustomException;
 import com.hongik.benppang.global.lock.DistributedLock;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,6 +49,16 @@ public class VerificationService {
 
         log.info("기숙사 인증 요청: verificationId={}, userId={}", verification.getId(), userId);
         return VerificationCreateResponse.of(verification.getId());
+    }
+
+    @Transactional(readOnly = true)
+    public VerificationListResponse getVerifications(VerificationStatus status, Pageable pageable) {
+        Pageable pageRequest = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+        Page<Verification> page = (status == null)
+                ? verificationRepository.findAllFetch(pageRequest)
+                : verificationRepository.findAllByStatusFetch(status, pageRequest);
+        return VerificationListResponse.of(
+                page.getContent(), page.getNumber(), page.getTotalPages(), page.getTotalElements());
     }
 
     @Transactional
