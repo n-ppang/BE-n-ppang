@@ -128,7 +128,7 @@ class PostServiceTest extends BaseIntegrationTest {
             assertThat(response.content()).isEqualTo(CONTENT);
             assertThat(response.thumbnailUrl()).isEqualTo(THUMBNAIL_URL);
             assertThat(response.totalPrice()).isEqualTo(TOTAL_PRICE);
-            assertThat(response.pricePerPerson()).isEqualTo(TOTAL_PRICE);
+            assertThat(response.pricePerPerson()).isEqualTo(TOTAL_PRICE / MAX_PARTICIPANTS);
             assertThat(response.currentParticipants()).isEqualTo(1);
             assertThat(response.maxParticipants()).isEqualTo(MAX_PARTICIPANTS);
             assertThat(response.status()).isEqualTo(PostStatus.IN_PROGRESS.name());

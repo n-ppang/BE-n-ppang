@@ -275,19 +275,19 @@ class PostTest {
     class 인당_가격을_계산할_때 {
 
         @Test
-        void 총_가격을_현재_참여_인원으로_나눈_값을_반환한다() {
+        void 총_가격을_최대_참여_인원으로_나눈_값을_반환한다() {
             Post post = Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, 24000L, MAX_PARTICIPANTS);
 
-            assertThat(post.getPricePerPerson()).isEqualTo(24000L);
+            assertThat(post.getPricePerPerson()).isEqualTo(6000L);
         }
 
         @Test
-        void 참여_인원이_증가하면_인당_가격이_그에_맞춰_줄어든다() {
+        void 현재_참여_인원이_증가해도_인당_가격은_변하지_않는다() {
             Post post = Post.create(createUser(AUTHOR_ID), TITLE, CONTENT, THUMBNAIL_URL, 24000L, MAX_PARTICIPANTS);
             post.increaseParticipants();
             post.increaseParticipants();
 
-            assertThat(post.getPricePerPerson()).isEqualTo(8000L);
+            assertThat(post.getPricePerPerson()).isEqualTo(6000L);
         }
     }
 

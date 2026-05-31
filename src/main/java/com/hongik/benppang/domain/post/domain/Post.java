@@ -166,6 +166,6 @@ public class Post extends BaseEntity {
     }
 
     public Long getPricePerPerson() {
-        return totalPrice / currentParticipants;
+        return totalPrice / maxParticipants;
     }
 }

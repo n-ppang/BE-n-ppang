@@ -21,7 +21,7 @@ public record PostListResponse(
             @Schema(description = "게시글 제목", example = "햇반 24개입 공동구매") String title,
             @Schema(description = "대표 이미지 URL", example = "https://s3.url/hetbahn.jpg") String thumbnailUrl,
             @Schema(description = "상품 총 가격", example = "24000") Long totalPrice,
-            @Schema(description = "1인당 가격", example = "8000") Long pricePerPerson,
+            @Schema(description = "1인당 가격", example = "6000") Long pricePerPerson,
             @Schema(description = "현재 참여 인원", example = "3") Integer currentParticipants,
             @Schema(description = "최대 모집 인원", example = "4") Integer maxParticipants,
             @Schema(description = "좋아요 수", example = "5") Integer likeCount,

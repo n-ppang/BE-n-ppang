@@ -159,7 +159,7 @@ class UserServiceTest extends BaseIntegrationTest {
                     .containsExactlyInAnyOrder(first.postId(), second.postId());
             assertThat(response).allSatisfy(item -> {
                 assertThat(item.totalPrice()).isEqualTo(TOTAL_PRICE);
-                assertThat(item.pricePerPerson()).isEqualTo(TOTAL_PRICE);
+                assertThat(item.pricePerPerson()).isEqualTo(TOTAL_PRICE / MAX_PARTICIPANTS);
             });
         }
 
@@ -197,7 +197,7 @@ class UserServiceTest extends BaseIntegrationTest {
             assertThat(item.postId()).isEqualTo(created.postId());
             assertThat(item.totalPrice()).isEqualTo(TOTAL_PRICE);
             assertThat(item.currentParticipants()).isEqualTo(2);
-            assertThat(item.pricePerPerson()).isEqualTo(TOTAL_PRICE / 2);
+            assertThat(item.pricePerPerson()).isEqualTo(TOTAL_PRICE / MAX_PARTICIPANTS);
         }
 
         @Test
