@@ -1,0 +1,54 @@
+package com.hongik.benppang.domain.comment.domain;
+
+import com.hongik.benppang.domain.common.BaseEntity;
+import com.hongik.benppang.domain.post.domain.Post;
+import com.hongik.benppang.domain.user.domain.User;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+@Getter
+@Entity
+@Table(name = "comments")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Comment extends BaseEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "post_id", nullable = false)
+    private Post post;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "author_id", nullable = false)
+    private User author;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "tagged_user_id")
+    private User taggedUser;
+
+    @Column(nullable = false, columnDefinition = "TEXT")
+    private String content;
+
+    private Comment(Post post, User author, User taggedUser, String content) {
+        this.post = post;
+        this.author = author;
+        this.taggedUser = taggedUser;
+        this.content = content;
+    }
+
+    public static Comment create(Post post, User author, User taggedUser, String content) {
+        return new Comment(post, author, taggedUser, content);
+    }
+}
