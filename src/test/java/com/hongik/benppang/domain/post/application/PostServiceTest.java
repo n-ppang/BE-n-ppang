@@ -83,6 +83,21 @@ class PostServiceTest extends BaseIntegrationTest {
         }
 
         @Test
+        void 정렬_파라미터가_비정상이어도_오류없이_최신순으로_조회된다() {
+            saveUserAndLogin();
+            for (int i = 0; i < 3; i++) {
+                postService.createPost(createRequest());
+            }
+            Pageable invalidSort = PageRequest.of(0, 2, Sort.by("[]"));
+
+            PostListResponse response = postService.getPosts(invalidSort);
+
+            assertThat(response.totalElements()).isEqualTo(3L);
+            assertThat(response.totalPages()).isEqualTo(2);
+            assertThat(response.content()).hasSize(2);
+        }
+
+        @Test
         void 마감된_게시글은_목록에서_제외된다() {
             saveUserAndLogin();
             PostCreateResponse open = postService.createPost(createRequest());

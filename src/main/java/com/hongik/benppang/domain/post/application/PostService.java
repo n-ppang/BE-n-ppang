@@ -17,7 +17,9 @@ import com.hongik.benppang.global.exception.CustomException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,7 +48,9 @@ public class PostService {
 
     @Transactional(readOnly = true)
     public PostListResponse getPosts(Pageable pageable) {
-        Page<Post> page = postRepository.findAllByStatus(PostStatus.IN_PROGRESS, pageable);
+        Pageable latestFirst = PageRequest.of(
+                pageable.getPageNumber(), pageable.getPageSize(), Sort.by(Sort.Direction.DESC, "createdAt"));
+        Page<Post> page = postRepository.findAllByStatus(PostStatus.IN_PROGRESS, latestFirst);
         return PostListResponse.of(page.getContent(), page.getNumber(), page.getTotalPages(), page.getTotalElements());
     }
 

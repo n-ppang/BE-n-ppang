@@ -12,7 +12,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,10 +32,9 @@ public class PostController {
 
     private final PostService postService;
 
-    @Operation(summary = "진행 중인 구매 목록 조회")
+    @Operation(summary = "진행 중인 구매 목록 조회", description = "항상 최신순으로 정렬되며 정렬 파라미터는 무시됩니다.")
     @GetMapping
-    public ResponseEntity<PostListResponse> getPosts(
-            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+    public ResponseEntity<PostListResponse> getPosts(@PageableDefault(size = 20) Pageable pageable) {
         return ResponseEntity.ok(postService.getPosts(pageable));
     }
 
