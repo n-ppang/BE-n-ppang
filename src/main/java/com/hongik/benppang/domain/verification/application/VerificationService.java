@@ -10,8 +10,10 @@ import com.hongik.benppang.domain.verification.domain.Verification;
 import com.hongik.benppang.domain.verification.dto.request.VerificationCreateRequest;
 import com.hongik.benppang.domain.verification.dto.request.VerificationRejectRequest;
 import com.hongik.benppang.domain.verification.dto.response.VerificationCreateResponse;
+import com.hongik.benppang.domain.verification.dto.response.VerificationListResponse;
 import com.hongik.benppang.global.exception.CustomException;
 import com.hongik.benppang.global.lock.DistributedLock;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -45,6 +47,14 @@ public class VerificationService {
 
         log.info("기숙사 인증 요청: verificationId={}, userId={}", verification.getId(), userId);
         return VerificationCreateResponse.of(verification.getId());
+    }
+
+    @Transactional(readOnly = true)
+    public List<VerificationListResponse> getVerifications(VerificationStatus status) {
+        List<Verification> verifications = (status == null)
+                ? verificationRepository.findAllFetch()
+                : verificationRepository.findAllByStatusFetch(status);
+        return verifications.stream().map(VerificationListResponse::from).toList();
     }
 
     @Transactional

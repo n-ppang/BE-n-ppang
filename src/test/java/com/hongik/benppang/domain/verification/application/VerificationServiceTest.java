@@ -14,7 +14,9 @@ import com.hongik.benppang.domain.verification.domain.Verification;
 import com.hongik.benppang.domain.verification.dto.request.VerificationCreateRequest;
 import com.hongik.benppang.domain.verification.dto.request.VerificationRejectRequest;
 import com.hongik.benppang.domain.verification.dto.response.VerificationCreateResponse;
+import com.hongik.benppang.domain.verification.dto.response.VerificationListResponse;
 import com.hongik.benppang.global.exception.CustomException;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -216,8 +218,60 @@ class VerificationServiceTest extends BaseIntegrationTest {
         }
     }
 
+    @Nested
+    class 인증_요청_목록을_조회할_때 {
+
+        @Test
+        void status_없이_조회하면_전체_요청이_반환된다() {
+            User first = saveUser();
+            User second = saveOtherUser();
+            VerificationCreateResponse firstCreated = verificationService.createVerification(
+                    first.getId(), new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
+            VerificationCreateResponse secondCreated = verificationService.createVerification(
+                    second.getId(), new VerificationCreateRequest(OTHER_VERIFICATION_IMAGE_URL));
+
+            List<VerificationListResponse> response = verificationService.getVerifications(null);
+
+            assertThat(response).hasSize(2);
+            assertThat(response)
+                    .extracting(VerificationListResponse::verificationId)
+                    .containsExactlyInAnyOrder(firstCreated.verificationId(), secondCreated.verificationId());
+        }
+
+        @Test
+        void status로_필터링하면_해당_상태의_요청만_반환된다() {
+            User approved = saveUser();
+            User pending = saveOtherUser();
+            VerificationCreateResponse approvedCreated = verificationService.createVerification(
+                    approved.getId(), new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
+            verificationService.approveVerification(approvedCreated.verificationId());
+            verificationService.createVerification(
+                    pending.getId(), new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
+
+            List<VerificationListResponse> response = verificationService.getVerifications(VerificationStatus.PENDING);
+
+            assertThat(response).hasSize(1);
+            VerificationListResponse item = response.get(0);
+            assertThat(item.status()).isEqualTo("PENDING");
+            assertThat(item.user().studentId()).isEqualTo(OTHER_STUDENT_ID);
+            assertThat(item.user().nickname()).isEqualTo(OTHER_NICKNAME);
+            assertThat(item.user().roomNumber()).isEqualTo(OTHER_ROOM_NUMBER);
+        }
+
+        @Test
+        void 요청이_없으면_빈_목록이_반환된다() {
+            assertThat(verificationService.getVerifications(null)).isEmpty();
+        }
+    }
+
     private User saveUser() {
         User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
+        return userRepository.save(user);
+    }
+
+    private User saveOtherUser() {
+        User user = User.signup(
+                DORMITORY, OTHER_ROOM_NUMBER, OTHER_STUDENT_ID, OTHER_NAME, OTHER_NICKNAME, ENCODED_PASSWORD);
         return userRepository.save(user);
     }
 }
