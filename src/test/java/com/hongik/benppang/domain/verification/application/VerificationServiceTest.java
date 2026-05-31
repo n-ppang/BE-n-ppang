@@ -16,6 +16,7 @@ import com.hongik.benppang.domain.verification.dto.request.VerificationRejectReq
 import com.hongik.benppang.domain.verification.dto.response.VerificationCreateResponse;
 import com.hongik.benppang.domain.verification.dto.response.VerificationListResponse;
 import com.hongik.benppang.global.exception.CustomException;
+import java.util.Comparator;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -236,6 +237,9 @@ class VerificationServiceTest extends BaseIntegrationTest {
             assertThat(response.content())
                     .extracting(VerificationListResponse.Item::verificationId)
                     .containsExactlyInAnyOrder(firstCreated.verificationId(), secondCreated.verificationId());
+            assertThat(response.content())
+                    .extracting(VerificationListResponse.Item::createdAt)
+                    .isSortedAccordingTo(Comparator.reverseOrder());
         }
 
         @Test

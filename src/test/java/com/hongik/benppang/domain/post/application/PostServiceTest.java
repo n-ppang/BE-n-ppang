@@ -83,7 +83,7 @@ class PostServiceTest extends BaseIntegrationTest {
         }
 
         @Test
-        void 정렬_파라미터가_비정상이어도_오류없이_최신순으로_조회된다() {
+        void 정렬_파라미터가_비정상이어도_오류없이_페이징_결과가_반환된다() {
             saveUserAndLogin();
             for (int i = 0; i < 3; i++) {
                 postService.createPost(createRequest());
