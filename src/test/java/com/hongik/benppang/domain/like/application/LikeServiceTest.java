@@ -146,6 +146,25 @@ class LikeServiceTest extends BaseIntegrationTest {
     }
 
     @Nested
+    class 좋아요가_있는_게시글을_삭제할_때 {
+
+        @Test
+        void 게시글과_연관된_좋아요가_함께_삭제된다() {
+            User author = saveUserAndLogin();
+            PostCreateResponse created = postService.createPost(createPostRequest());
+            User liker = saveOtherUserAndLogin();
+            likeService.like(created.postId());
+            login(author);
+
+            postService.deletePost(created.postId());
+
+            assertThat(postRepository.findById(created.postId())).isEmpty();
+            assertThat(likeRepository.existsByPost_IdAndUser_Id(created.postId(), liker.getId()))
+                    .isFalse();
+        }
+    }
+
+    @Nested
     class 동시에_좋아요_요청이_들어올_때 {
 
         @Test

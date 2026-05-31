@@ -19,7 +19,9 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Getter
 @Entity
 @Table(name = "posts")
@@ -156,9 +158,11 @@ public class Post extends BaseEntity {
     }
 
     public void decreaseLikeCount() {
-        if (this.likeCount > 0) {
-            this.likeCount -= 1;
+        if (this.likeCount <= 0) {
+            log.warn("likeCount가 이미 0인데 decreaseLikeCount가 호출됨: postId={}", id);
+            return;
         }
+        this.likeCount -= 1;
     }
 
     public Long getPricePerPerson() {
