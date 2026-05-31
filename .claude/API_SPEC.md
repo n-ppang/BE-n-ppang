@@ -430,3 +430,96 @@
 
 - **Method & Endpoint**: `DELETE /posts/{postId}/likes`
 - **Response (204 No Content)**: *(Empty Body)*
+
+## 8. 유통기한 임박 제품 나눔 (Share)
+
+> 유통기한이 임박한 제품을 다른 기숙사생에게 나누기 위한 별도 게시판이다. 공동구매 게시글과 달리 참여·좋아요·댓글·가격 개념이 없으며, 저장 정보는 제목·내용·유통기한(날짜)·사진뿐이다.
+
+### 8.1 나눔 목록 조회
+
+- **Method & Endpoint**: `GET /shares`
+- **Query Parameter**: `?page=0&size=20&sort=createdAt,desc`
+- **Response (200 OK)**:
+
+```
+{
+  "content": [
+    {
+      "shareId": 1,
+      "title": "유통기한 임박 우유 나눔",
+      "imageUrl": "https://s3.url/milk.jpg",
+      "expirationDate": "2026-06-05",
+      "createdAt": "2026-05-31T12:00:00"
+    }
+  ],
+  "pageNumber": 0,
+  "totalPages": 5,
+  "totalElements": 100
+}
+```
+
+### 8.2 나눔 글 생성
+
+- **Method & Endpoint**: `POST /shares`
+- **Request Body**:
+
+```
+{
+  "title": "유통기한 임박 우유 나눔",
+  "content": "내일까지 드실 분 가져가세요.",
+  "imageUrl": "https://s3.url/milk.jpg",
+  "expirationDate": "2026-06-05"
+}
+```
+
+- **설명**: `expirationDate`는 시간 없이 날짜만 받는다. (`yyyy-MM-dd`)
+- **Response (201 Created)**:
+
+```
+{
+  "shareId": 1
+}
+```
+
+### 8.3 나눔 상세 조회
+
+- **Method & Endpoint**: `GET /shares/{shareId}`
+- **Response (200 OK)**:
+
+```
+{
+  "shareId": 1,
+  "title": "유통기한 임박 우유 나눔",
+  "content": "내일까지 드실 분 가져가세요.",
+  "imageUrl": "https://s3.url/milk.jpg",
+  "expirationDate": "2026-06-05",
+  "author": {
+    "userId": 1,
+    "nickname": "길동쓰",
+    "roomNumber": "101호"
+  },
+  "createdAt": "2026-05-31T12:00:00"
+}
+```
+
+### 8.4 나눔 글 수정
+
+- **Method & Endpoint**: `PUT /shares/{shareId}`
+- **설명**: 멱등하게 작동하므로 수정 가능한 모든 필드를 받는다. (제목, 내용, 사진, 유통기한)
+- **Request Body**:
+
+```
+{
+  "title": "유통기한 임박 우유 나눔(수정)",
+  "content": "오늘 저녁까지 가능합니다.",
+  "imageUrl": "https://s3.url/milk_new.jpg",
+  "expirationDate": "2026-06-04"
+}
+```
+
+- **Response (200 OK)**: *(Empty Body)*
+
+### 8.5 나눔 글 삭제
+
+- **Method & Endpoint**: `DELETE /shares/{shareId}`
+- **Response (204 No Content)**: *(Empty Body)*
