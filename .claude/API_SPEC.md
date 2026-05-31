@@ -135,6 +135,8 @@
     "postId": 1,
     "title": "햇반 24개입 공동구매",
     "status": "IN_PROGRESS",
+    "totalPrice": 24000,
+    "pricePerPerson": 8000,
     "currentParticipants": 3,
     "maxParticipants": 4,
     "createdAt": "2026-05-13T12:00:00"
@@ -153,6 +155,8 @@
     "postId": 2,
     "title": "물티슈 10팩 나눔합니다",
     "status": "CLOSED",
+    "totalPrice": 16000,
+    "pricePerPerson": 8000,
     "currentParticipants": 2,
     "maxParticipants": 2,
     "createdAt": "2026-05-12T15:30:00"

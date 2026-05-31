@@ -157,6 +157,10 @@ class UserServiceTest extends BaseIntegrationTest {
             assertThat(response)
                     .extracting(UserPostSummaryResponse::postId)
                     .containsExactlyInAnyOrder(first.postId(), second.postId());
+            assertThat(response).allSatisfy(item -> {
+                assertThat(item.totalPrice()).isEqualTo(TOTAL_PRICE);
+                assertThat(item.pricePerPerson()).isEqualTo(TOTAL_PRICE);
+            });
         }
 
         @Test
@@ -189,7 +193,11 @@ class UserServiceTest extends BaseIntegrationTest {
             List<UserPostSummaryResponse> response = userService.getMyParticipations();
 
             assertThat(response).hasSize(1);
-            assertThat(response.get(0).postId()).isEqualTo(created.postId());
+            UserPostSummaryResponse item = response.get(0);
+            assertThat(item.postId()).isEqualTo(created.postId());
+            assertThat(item.totalPrice()).isEqualTo(TOTAL_PRICE);
+            assertThat(item.currentParticipants()).isEqualTo(2);
+            assertThat(item.pricePerPerson()).isEqualTo(TOTAL_PRICE / 2);
         }
 
         @Test
