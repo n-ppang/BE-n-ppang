@@ -1,5 +1,6 @@
 package com.hongik.benppang.domain.user.dto.response;
 
+import com.hongik.benppang.domain.post.domain.Post;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 
@@ -19,5 +20,15 @@ public record UserPostSummaryResponse(
             Integer maxParticipants,
             LocalDateTime createdAt) {
         return new UserPostSummaryResponse(postId, title, status, currentParticipants, maxParticipants, createdAt);
+    }
+
+    public static UserPostSummaryResponse from(Post post) {
+        return new UserPostSummaryResponse(
+                post.getId(),
+                post.getTitle(),
+                post.getStatus().name(),
+                post.getCurrentParticipants(),
+                post.getMaxParticipants(),
+                post.getCreatedAt());
     }
 }
