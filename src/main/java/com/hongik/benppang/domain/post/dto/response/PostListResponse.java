@@ -37,7 +37,7 @@ public record PostListResponse(
                     post.getPricePerPerson(),
                     post.getCurrentParticipants(),
                     post.getMaxParticipants(),
-                    0,
+                    post.getLikeCount(),
                     post.getStatus().name(),
                     post.getCreatedAt());
         }

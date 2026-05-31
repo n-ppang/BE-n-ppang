@@ -19,7 +19,9 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Getter
 @Entity
 @Table(name = "posts")
@@ -52,6 +54,9 @@ public class Post extends BaseEntity {
     @Column(nullable = false)
     private Integer currentParticipants;
 
+    @Column(nullable = false)
+    private Integer likeCount;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PostStatus status;
@@ -66,6 +71,7 @@ public class Post extends BaseEntity {
             Long totalPrice,
             Integer maxParticipants,
             Integer currentParticipants,
+            Integer likeCount,
             PostStatus status,
             String openChatLink) {
         this.author = author;
@@ -75,6 +81,7 @@ public class Post extends BaseEntity {
         this.totalPrice = totalPrice;
         this.maxParticipants = maxParticipants;
         this.currentParticipants = currentParticipants;
+        this.likeCount = likeCount;
         this.status = status;
         this.openChatLink = openChatLink;
     }
@@ -82,7 +89,7 @@ public class Post extends BaseEntity {
     public static Post create(
             User author, String title, String content, String thumbnailUrl, Long totalPrice, Integer maxParticipants) {
         return new Post(
-                author, title, content, thumbnailUrl, totalPrice, maxParticipants, 1, PostStatus.IN_PROGRESS, null);
+                author, title, content, thumbnailUrl, totalPrice, maxParticipants, 1, 0, PostStatus.IN_PROGRESS, null);
     }
 
     public Long getAuthorId() {
@@ -144,6 +151,18 @@ public class Post extends BaseEntity {
             throw CustomException.from(POST_HAS_NO_PARTICIPANTS_TO_DECREASE);
         }
         this.currentParticipants -= 1;
+    }
+
+    public void increaseLikeCount() {
+        this.likeCount += 1;
+    }
+
+    public void decreaseLikeCount() {
+        if (this.likeCount <= 0) {
+            log.warn("likeCount가 이미 0인데 decreaseLikeCount가 호출됨: postId={}", id);
+            return;
+        }
+        this.likeCount -= 1;
     }
 
     public Long getPricePerPerson() {
