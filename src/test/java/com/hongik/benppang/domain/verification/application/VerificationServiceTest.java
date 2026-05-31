@@ -16,7 +16,6 @@ import com.hongik.benppang.domain.verification.dto.request.VerificationRejectReq
 import com.hongik.benppang.domain.verification.dto.response.VerificationCreateResponse;
 import com.hongik.benppang.domain.verification.dto.response.VerificationListResponse;
 import com.hongik.benppang.global.exception.CustomException;
-import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -25,6 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 
 class VerificationServiceTest extends BaseIntegrationTest {
 
@@ -230,11 +230,11 @@ class VerificationServiceTest extends BaseIntegrationTest {
             VerificationCreateResponse secondCreated = verificationService.createVerification(
                     second.getId(), new VerificationCreateRequest(OTHER_VERIFICATION_IMAGE_URL));
 
-            List<VerificationListResponse> response = verificationService.getVerifications(null);
+            VerificationListResponse response = verificationService.getVerifications(null, PageRequest.of(0, 20));
 
-            assertThat(response).hasSize(2);
-            assertThat(response)
-                    .extracting(VerificationListResponse::verificationId)
+            assertThat(response.totalElements()).isEqualTo(2L);
+            assertThat(response.content())
+                    .extracting(VerificationListResponse.Item::verificationId)
                     .containsExactlyInAnyOrder(firstCreated.verificationId(), secondCreated.verificationId());
         }
 
@@ -248,10 +248,11 @@ class VerificationServiceTest extends BaseIntegrationTest {
             verificationService.createVerification(
                     pending.getId(), new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
 
-            List<VerificationListResponse> response = verificationService.getVerifications(VerificationStatus.PENDING);
+            VerificationListResponse response =
+                    verificationService.getVerifications(VerificationStatus.PENDING, PageRequest.of(0, 20));
 
-            assertThat(response).hasSize(1);
-            VerificationListResponse item = response.get(0);
+            assertThat(response.content()).hasSize(1);
+            VerificationListResponse.Item item = response.content().get(0);
             assertThat(item.status()).isEqualTo("PENDING");
             assertThat(item.user().studentId()).isEqualTo(OTHER_STUDENT_ID);
             assertThat(item.user().nickname()).isEqualTo(OTHER_NICKNAME);
@@ -259,8 +260,28 @@ class VerificationServiceTest extends BaseIntegrationTest {
         }
 
         @Test
+        void 페이지_크기에_맞춰_페이징된_결과가_반환된다() {
+            User first = saveUser();
+            User second = saveOtherUser();
+            verificationService.createVerification(
+                    first.getId(), new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
+            verificationService.createVerification(
+                    second.getId(), new VerificationCreateRequest(OTHER_VERIFICATION_IMAGE_URL));
+
+            VerificationListResponse response = verificationService.getVerifications(null, PageRequest.of(0, 1));
+
+            assertThat(response.totalElements()).isEqualTo(2L);
+            assertThat(response.totalPages()).isEqualTo(2);
+            assertThat(response.pageNumber()).isEqualTo(0);
+            assertThat(response.content()).hasSize(1);
+        }
+
+        @Test
         void 요청이_없으면_빈_목록이_반환된다() {
-            assertThat(verificationService.getVerifications(null)).isEmpty();
+            VerificationListResponse response = verificationService.getVerifications(null, PageRequest.of(0, 20));
+
+            assertThat(response.content()).isEmpty();
+            assertThat(response.totalElements()).isZero();
         }
     }
 

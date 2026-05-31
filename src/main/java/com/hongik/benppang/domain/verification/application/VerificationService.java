@@ -13,9 +13,11 @@ import com.hongik.benppang.domain.verification.dto.response.VerificationCreateRe
 import com.hongik.benppang.domain.verification.dto.response.VerificationListResponse;
 import com.hongik.benppang.global.exception.CustomException;
 import com.hongik.benppang.global.lock.DistributedLock;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,11 +52,13 @@ public class VerificationService {
     }
 
     @Transactional(readOnly = true)
-    public List<VerificationListResponse> getVerifications(VerificationStatus status) {
-        List<Verification> verifications = (status == null)
-                ? verificationRepository.findAllFetch()
-                : verificationRepository.findAllByStatusFetch(status);
-        return verifications.stream().map(VerificationListResponse::from).toList();
+    public VerificationListResponse getVerifications(VerificationStatus status, Pageable pageable) {
+        Pageable pageRequest = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+        Page<Verification> page = (status == null)
+                ? verificationRepository.findAllFetch(pageRequest)
+                : verificationRepository.findAllByStatusFetch(status, pageRequest);
+        return VerificationListResponse.of(
+                page.getContent(), page.getNumber(), page.getTotalPages(), page.getTotalElements());
     }
 
     @Transactional
