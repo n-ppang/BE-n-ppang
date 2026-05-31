@@ -1,5 +1,6 @@
 package com.hongik.benppang.domain.user.dto.response;
 
+import com.hongik.benppang.domain.user.domain.User;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 public record UserMeResponse(
@@ -12,15 +13,15 @@ public record UserMeResponse(
         @Schema(description = "권한", example = "ROLE_USER") String role,
         @Schema(description = "기숙사 인증 상태", example = "APPROVED") String verificationStatus) {
 
-    public static UserMeResponse of(
-            Long userId,
-            String studentId,
-            String name,
-            String nickname,
-            String dormitory,
-            String roomNumber,
-            String role,
-            String verificationStatus) {
-        return new UserMeResponse(userId, studentId, name, nickname, dormitory, roomNumber, role, verificationStatus);
+    public static UserMeResponse from(User user) {
+        return new UserMeResponse(
+                user.getId(),
+                user.getStudentId(),
+                user.getName(),
+                user.getNickname(),
+                user.getDormitory(),
+                user.getRoomNumber(),
+                user.getRole().name(),
+                user.getVerificationStatus().name());
     }
 }

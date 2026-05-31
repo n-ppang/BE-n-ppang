@@ -2,6 +2,7 @@ package com.hongik.benppang.domain.post.dao;
 
 import com.hongik.benppang.domain.post.domain.Post;
 import com.hongik.benppang.domain.post.domain.PostStatus;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,4 +16,6 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     @Query("select p from Post p join fetch p.author where p.id = :id")
     Optional<Post> findByIdFetch(@Param("id") Long id);
+
+    List<Post> findAllByAuthor_IdOrderByCreatedAtDesc(Long authorId);
 }
