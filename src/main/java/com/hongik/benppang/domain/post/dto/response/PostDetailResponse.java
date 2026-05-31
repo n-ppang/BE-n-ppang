@@ -15,6 +15,7 @@ public record PostDetailResponse(
         @Schema(description = "현재 참여 인원", example = "3") Integer currentParticipants,
         @Schema(description = "최대 모집 인원", example = "4") Integer maxParticipants,
         @Schema(description = "게시글 상태", example = "IN_PROGRESS") String status,
+        @Schema(description = "카카오 오픈채팅 링크", example = "https://open.kakao.com/o/sometoken") String openChatLink,
         @Schema(description = "작성자 정보") Author author,
         @Schema(description = "생성 일시", example = "2026-05-13T12:00:00") LocalDateTime createdAt) {
 
@@ -29,6 +30,7 @@ public record PostDetailResponse(
                 post.getCurrentParticipants(),
                 post.getMaxParticipants(),
                 post.getStatus().name(),
+                post.getOpenChatLink(),
                 Author.of(author),
                 post.getCreatedAt());
     }

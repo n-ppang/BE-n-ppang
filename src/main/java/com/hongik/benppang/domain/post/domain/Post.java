@@ -87,19 +87,34 @@ public class Post extends BaseEntity {
     }
 
     public static Post create(
-            User author, String title, String content, String thumbnailUrl, Long totalPrice, Integer maxParticipants) {
+            User author,
+            String title,
+            String content,
+            String thumbnailUrl,
+            Long totalPrice,
+            Integer maxParticipants,
+            String openChatLink) {
         if (maxParticipants < 1) {
             throw CustomException.from(POST_MAX_PARTICIPANTS_INVALID);
         }
         return new Post(
-                author, title, content, thumbnailUrl, totalPrice, maxParticipants, 1, 0, PostStatus.IN_PROGRESS, null);
+                author,
+                title,
+                content,
+                thumbnailUrl,
+                totalPrice,
+                maxParticipants,
+                1,
+                0,
+                PostStatus.IN_PROGRESS,
+                openChatLink);
     }
 
     public Long getAuthorId() {
         return author.getId();
     }
 
-    public void update(String title, String content, String thumbnailUrl, Integer maxParticipants) {
+    public void update(String title, String content, String thumbnailUrl, Long totalPrice, Integer maxParticipants) {
         if (status == PostStatus.CLOSED) {
             throw CustomException.from(POST_ALREADY_CLOSED);
         }
@@ -109,15 +124,15 @@ public class Post extends BaseEntity {
         this.title = title;
         this.content = content;
         this.thumbnailUrl = thumbnailUrl;
+        this.totalPrice = totalPrice;
         this.maxParticipants = maxParticipants;
     }
 
-    public void close(String openChatLink) {
+    public void close() {
         if (status == PostStatus.CLOSED) {
             throw CustomException.from(POST_ALREADY_CLOSED);
         }
         this.status = PostStatus.CLOSED;
-        this.openChatLink = openChatLink;
     }
 
     public void validateOwnedBy(Long userId) {

@@ -15,7 +15,7 @@ class ParticipationTest {
     void create로_생성하면_post와_user가_보관된다() {
         User author = createUser(AUTHOR_ID);
         User participant = createUser(2L);
-        Post post = Post.create(author, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+        Post post = Post.create(author, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS, OPEN_CHAT_LINK);
 
         Participation participation = Participation.create(post, participant);
 

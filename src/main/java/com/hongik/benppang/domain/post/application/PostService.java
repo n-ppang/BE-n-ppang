@@ -7,7 +7,6 @@ import com.hongik.benppang.domain.like.dao.LikeRepository;
 import com.hongik.benppang.domain.post.dao.PostRepository;
 import com.hongik.benppang.domain.post.domain.Post;
 import com.hongik.benppang.domain.post.domain.PostStatus;
-import com.hongik.benppang.domain.post.dto.request.PostCloseRequest;
 import com.hongik.benppang.domain.post.dto.request.PostCreateRequest;
 import com.hongik.benppang.domain.post.dto.request.PostUpdateRequest;
 import com.hongik.benppang.domain.post.dto.response.PostCreateResponse;
@@ -44,7 +43,8 @@ public class PostService {
                 request.content(),
                 request.thumbnailUrl(),
                 request.totalPrice(),
-                request.maxParticipants());
+                request.maxParticipants(),
+                request.openChatLink());
         postRepository.save(post);
         log.info("게시글 생성: postId={}, authorId={}", post.getId(), author.getId());
         return PostCreateResponse.of(post.getId());
@@ -71,7 +71,12 @@ public class PostService {
         Post post = postRepository.findById(postId).orElseThrow(() -> CustomException.from(POST_NOT_FOUND));
         post.validateOwnedBy(currentUser.getId());
 
-        post.update(request.title(), request.content(), request.thumbnailUrl(), request.maxParticipants());
+        post.update(
+                request.title(),
+                request.content(),
+                request.thumbnailUrl(),
+                request.totalPrice(),
+                request.maxParticipants());
         postRepository.save(post);
         log.info("게시글 수정 성공: postId={}", post.getId());
     }
@@ -90,12 +95,12 @@ public class PostService {
     }
 
     @Transactional
-    public void closePost(Long postId, PostCloseRequest request) {
+    public void closePost(Long postId) {
         User currentUser = userUtil.getCurrentUser();
         Post post = postRepository.findById(postId).orElseThrow(() -> CustomException.from(POST_NOT_FOUND));
         post.validateOwnedBy(currentUser.getId());
 
-        post.close(request.openChatLink());
+        post.close();
         postRepository.save(post);
         log.info("게시글 마감: postId={}, userId={}", postId, currentUser.getId());
     }

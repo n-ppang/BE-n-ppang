@@ -11,7 +11,6 @@ import com.hongik.benppang.domain.participation.dto.response.ParticipationCreate
 import com.hongik.benppang.domain.post.application.PostService;
 import com.hongik.benppang.domain.post.dao.PostRepository;
 import com.hongik.benppang.domain.post.domain.Post;
-import com.hongik.benppang.domain.post.dto.request.PostCloseRequest;
 import com.hongik.benppang.domain.post.dto.request.PostCreateRequest;
 import com.hongik.benppang.domain.post.dto.response.PostCreateResponse;
 import com.hongik.benppang.domain.user.dao.UserRepository;
@@ -94,8 +93,8 @@ class ParticipationServiceTest extends BaseIntegrationTest {
         @Test
         void 마감_인원에_도달한_게시글이면_POST_MAX_PARTICIPANTS_REACHED_예외가_발생한다() {
             saveUserAndLogin();
-            PostCreateResponse created =
-                    postService.createPost(new PostCreateRequest(TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, 2));
+            PostCreateResponse created = postService.createPost(
+                    new PostCreateRequest(TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, 2, OPEN_CHAT_LINK));
             saveOtherUserAndLogin();
             participationService.participate(created.postId());
             User third = saveThirdUserAndLogin();
@@ -112,7 +111,7 @@ class ParticipationServiceTest extends BaseIntegrationTest {
         void 마감된_게시글이면_POST_ALREADY_CLOSED_예외가_발생한다() {
             saveUserAndLogin();
             PostCreateResponse created = postService.createPost(createPostRequest());
-            postService.closePost(created.postId(), new PostCloseRequest(OPEN_CHAT_LINK));
+            postService.closePost(created.postId());
             saveOtherUserAndLogin();
 
             assertThatThrownBy(() -> participationService.participate(created.postId()))
@@ -140,7 +139,7 @@ class ParticipationServiceTest extends BaseIntegrationTest {
             int maxParticipants = 3;
             saveUserAndLogin();
             PostCreateResponse created = postService.createPost(
-                    new PostCreateRequest(TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, maxParticipants));
+                    new PostCreateRequest(TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, maxParticipants, OPEN_CHAT_LINK));
             int requesterCount = 10;
             List<User> requesters = new ArrayList<>();
             for (int i = 0; i < requesterCount; i++) {
@@ -219,7 +218,7 @@ class ParticipationServiceTest extends BaseIntegrationTest {
             saveOtherUserAndLogin();
             participationService.participate(created.postId());
             loginAsAuthor();
-            postService.closePost(created.postId(), new PostCloseRequest(OPEN_CHAT_LINK));
+            postService.closePost(created.postId());
             loginAsOther();
 
             assertThatThrownBy(() -> participationService.cancelParticipation(created.postId()))
@@ -240,7 +239,7 @@ class ParticipationServiceTest extends BaseIntegrationTest {
     }
 
     private PostCreateRequest createPostRequest() {
-        return new PostCreateRequest(TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS);
+        return new PostCreateRequest(TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, MAX_PARTICIPANTS, OPEN_CHAT_LINK);
     }
 
     private User saveUserAndLogin() {

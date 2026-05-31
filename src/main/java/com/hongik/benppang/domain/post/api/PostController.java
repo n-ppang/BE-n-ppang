@@ -1,7 +1,6 @@
 package com.hongik.benppang.domain.post.api;
 
 import com.hongik.benppang.domain.post.application.PostService;
-import com.hongik.benppang.domain.post.dto.request.PostCloseRequest;
 import com.hongik.benppang.domain.post.dto.request.PostCreateRequest;
 import com.hongik.benppang.domain.post.dto.request.PostUpdateRequest;
 import com.hongik.benppang.domain.post.dto.response.PostCreateResponse;
@@ -66,8 +65,8 @@ public class PostController {
 
     @Operation(summary = "공동구매 수동 마감 처리")
     @PostMapping("/{postId}/close")
-    public ResponseEntity<Void> closePost(@PathVariable Long postId, @Valid @RequestBody PostCloseRequest request) {
-        postService.closePost(postId, request);
+    public ResponseEntity<Void> closePost(@PathVariable Long postId) {
+        postService.closePost(postId);
         return ResponseEntity.ok().build();
     }
 }
