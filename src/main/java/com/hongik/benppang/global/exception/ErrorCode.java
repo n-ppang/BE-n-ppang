@@ -43,6 +43,9 @@ public enum ErrorCode {
     LIKE_ALREADY_EXISTS(CONFLICT, "이미 좋아요한 게시글입니다."),
     LIKE_NOT_FOUND(NOT_FOUND, "좋아요 내역을 찾을 수 없습니다."),
 
+    SHARE_NOT_FOUND(NOT_FOUND, "나눔 게시글을 찾을 수 없습니다."),
+    SHARE_FORBIDDEN(FORBIDDEN, "나눔 게시글에 대한 권한이 없습니다."),
+
     VERIFICATION_NOT_FOUND(NOT_FOUND, "기숙사 인증 요청을 찾을 수 없습니다."),
     VERIFICATION_ALREADY_REQUESTED(CONFLICT, "이미 처리 대기 중인 기숙사 인증 요청이 있습니다."),
     VERIFICATION_ALREADY_APPROVED(CONFLICT, "이미 기숙사 인증이 완료된 사용자입니다."),

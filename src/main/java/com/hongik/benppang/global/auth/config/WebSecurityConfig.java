@@ -81,6 +81,8 @@ public class WebSecurityConfig {
                 .permitAll()
                 .requestMatchers(GET, "/posts", "/posts/{postId}", "/posts/{postId}/comments")
                 .permitAll()
+                .requestMatchers(GET, "/shares", "/shares/{shareId}")
+                .permitAll()
                 // 관리자 전용
                 .requestMatchers("/admin/**")
                 .hasRole("ADMIN")
