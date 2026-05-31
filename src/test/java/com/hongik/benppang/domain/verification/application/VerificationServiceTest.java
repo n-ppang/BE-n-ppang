@@ -14,13 +14,15 @@ import com.hongik.benppang.domain.verification.domain.Verification;
 import com.hongik.benppang.domain.verification.dto.request.VerificationCreateRequest;
 import com.hongik.benppang.domain.verification.dto.request.VerificationRejectRequest;
 import com.hongik.benppang.domain.verification.dto.response.VerificationCreateResponse;
-import com.hongik.benppang.global.auth.dto.PrincipalDetails;
 import com.hongik.benppang.global.exception.CustomException;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
 
 class VerificationServiceTest extends BaseIntegrationTest {
 
@@ -38,10 +40,10 @@ class VerificationServiceTest extends BaseIntegrationTest {
 
         @Test
         void 정상_요청이면_PENDING_상태의_인증_요청이_생성된다() {
-            saveUserAndLogin();
+            User user = saveUser();
 
-            VerificationCreateResponse response =
-                    verificationService.createVerification(new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
+            VerificationCreateResponse response = verificationService.createVerification(
+                    user.getId(), new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
 
             assertThat(response.verificationId()).isNotNull();
             Verification verification =
@@ -52,11 +54,11 @@ class VerificationServiceTest extends BaseIntegrationTest {
 
         @Test
         void 이미_대기_중인_요청이_있으면_VERIFICATION_ALREADY_REQUESTED_예외가_발생한다() {
-            saveUserAndLogin();
-            verificationService.createVerification(new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
+            User user = saveUser();
+            verificationService.createVerification(user.getId(), new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
 
             assertThatThrownBy(() -> verificationService.createVerification(
-                            new VerificationCreateRequest(VERIFICATION_IMAGE_URL)))
+                            user.getId(), new VerificationCreateRequest(VERIFICATION_IMAGE_URL)))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
                     .isEqualTo(VERIFICATION_ALREADY_REQUESTED);
@@ -64,13 +66,13 @@ class VerificationServiceTest extends BaseIntegrationTest {
 
         @Test
         void 이미_인증이_완료된_사용자면_VERIFICATION_ALREADY_APPROVED_예외가_발생한다() {
-            User user = saveUserAndLogin();
-            VerificationCreateResponse created =
-                    verificationService.createVerification(new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
+            User user = saveUser();
+            VerificationCreateResponse created = verificationService.createVerification(
+                    user.getId(), new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
             verificationService.approveVerification(created.verificationId());
 
             assertThatThrownBy(() -> verificationService.createVerification(
-                            new VerificationCreateRequest(VERIFICATION_IMAGE_URL)))
+                            user.getId(), new VerificationCreateRequest(VERIFICATION_IMAGE_URL)))
                     .isInstanceOf(CustomException.class)
                     .extracting("errorCode")
                     .isEqualTo(VERIFICATION_ALREADY_APPROVED);
@@ -80,14 +82,14 @@ class VerificationServiceTest extends BaseIntegrationTest {
 
         @Test
         void 거절된_사용자가_재요청하면_새_요청이_생성되고_사용자_상태가_PENDING으로_돌아간다() {
-            User user = saveUserAndLogin();
-            VerificationCreateResponse first =
-                    verificationService.createVerification(new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
+            User user = saveUser();
+            VerificationCreateResponse first = verificationService.createVerification(
+                    user.getId(), new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
             verificationService.rejectVerification(
                     first.verificationId(), new VerificationRejectRequest(REJECT_REASON));
 
-            VerificationCreateResponse second =
-                    verificationService.createVerification(new VerificationCreateRequest(OTHER_VERIFICATION_IMAGE_URL));
+            VerificationCreateResponse second = verificationService.createVerification(
+                    user.getId(), new VerificationCreateRequest(OTHER_VERIFICATION_IMAGE_URL));
 
             assertThat(second.verificationId()).isNotEqualTo(first.verificationId());
             assertThat(verificationRepository
@@ -101,13 +103,55 @@ class VerificationServiceTest extends BaseIntegrationTest {
     }
 
     @Nested
+    class 동시에_인증_요청이_들어올_때 {
+
+        @Test
+        void 같은_사용자의_동시_요청에도_PENDING_레코드는_하나만_생성된다() throws InterruptedException {
+            User user = saveUser();
+            int requestCount = 10;
+            ExecutorService executor = Executors.newFixedThreadPool(requestCount);
+            CountDownLatch start = new CountDownLatch(1);
+            CountDownLatch done = new CountDownLatch(requestCount);
+            AtomicInteger success = new AtomicInteger(0);
+            AtomicInteger conflict = new AtomicInteger(0);
+
+            for (int i = 0; i < requestCount; i++) {
+                executor.submit(() -> {
+                    try {
+                        start.await();
+                        try {
+                            verificationService.createVerification(
+                                    user.getId(), new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
+                            success.incrementAndGet();
+                        } catch (CustomException e) {
+                            conflict.incrementAndGet();
+                        }
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    } finally {
+                        done.countDown();
+                    }
+                });
+            }
+            start.countDown();
+            done.await(10, TimeUnit.SECONDS);
+            executor.shutdownNow();
+
+            assertThat(success.get()).isEqualTo(1);
+            assertThat(conflict.get()).isEqualTo(requestCount - 1);
+            assertThat(verificationRepository.existsByUser_IdAndStatus(user.getId(), VerificationStatus.PENDING))
+                    .isTrue();
+        }
+    }
+
+    @Nested
     class 인증_요청을_승인할_때 {
 
         @Test
         void 정상_요청이면_인증_요청과_사용자_상태가_모두_APPROVED로_바뀐다() {
-            User user = saveUserAndLogin();
-            VerificationCreateResponse created =
-                    verificationService.createVerification(new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
+            User user = saveUser();
+            VerificationCreateResponse created = verificationService.createVerification(
+                    user.getId(), new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
 
             verificationService.approveVerification(created.verificationId());
 
@@ -130,9 +174,9 @@ class VerificationServiceTest extends BaseIntegrationTest {
 
         @Test
         void 이미_처리된_요청을_승인하면_VERIFICATION_ALREADY_PROCESSED_예외가_발생한다() {
-            saveUserAndLogin();
-            VerificationCreateResponse created =
-                    verificationService.createVerification(new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
+            User user = saveUser();
+            VerificationCreateResponse created = verificationService.createVerification(
+                    user.getId(), new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
             verificationService.approveVerification(created.verificationId());
 
             assertThatThrownBy(() -> verificationService.approveVerification(created.verificationId()))
@@ -147,9 +191,9 @@ class VerificationServiceTest extends BaseIntegrationTest {
 
         @Test
         void 정상_요청이면_인증_요청은_REJECTED가_되고_거절사유가_저장되며_사용자_상태도_REJECTED로_바뀐다() {
-            User user = saveUserAndLogin();
-            VerificationCreateResponse created =
-                    verificationService.createVerification(new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
+            User user = saveUser();
+            VerificationCreateResponse created = verificationService.createVerification(
+                    user.getId(), new VerificationCreateRequest(VERIFICATION_IMAGE_URL));
 
             verificationService.rejectVerification(
                     created.verificationId(), new VerificationRejectRequest(REJECT_REASON));
@@ -172,17 +216,8 @@ class VerificationServiceTest extends BaseIntegrationTest {
         }
     }
 
-    private User saveUserAndLogin() {
+    private User saveUser() {
         User user = User.signup(DORMITORY, ROOM_NUMBER, STUDENT_ID, NAME, NICKNAME, ENCODED_PASSWORD);
-        User saved = userRepository.save(user);
-        login(saved);
-        return saved;
-    }
-
-    private void login(User user) {
-        PrincipalDetails principal = PrincipalDetails.of(user.getId(), user.getRole(), user.getVerificationStatus());
-        UsernamePasswordAuthenticationToken authentication =
-                new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
-        SecurityContextHolder.getContext().setAuthentication(authentication);
+        return userRepository.save(user);
     }
 }

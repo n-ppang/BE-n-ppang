@@ -10,8 +10,8 @@ import com.hongik.benppang.domain.verification.domain.Verification;
 import com.hongik.benppang.domain.verification.dto.request.VerificationCreateRequest;
 import com.hongik.benppang.domain.verification.dto.request.VerificationRejectRequest;
 import com.hongik.benppang.domain.verification.dto.response.VerificationCreateResponse;
-import com.hongik.benppang.global.auth.util.UserUtil;
 import com.hongik.benppang.global.exception.CustomException;
+import com.hongik.benppang.global.lock.DistributedLock;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -24,26 +24,26 @@ public class VerificationService {
 
     private final VerificationRepository verificationRepository;
     private final UserRepository userRepository;
-    private final UserUtil userUtil;
 
+    @DistributedLock(key = "'verification:create:' + #userId")
     @Transactional
-    public VerificationCreateResponse createVerification(VerificationCreateRequest request) {
-        User currentUser = userUtil.getCurrentUser();
+    public VerificationCreateResponse createVerification(Long userId, VerificationCreateRequest request) {
+        User user = userRepository.findById(userId).orElseThrow(() -> CustomException.from(USER_NOT_FOUND));
 
-        if (currentUser.isVerificationApproved()) {
+        if (user.isVerificationApproved()) {
             throw CustomException.from(VERIFICATION_ALREADY_APPROVED);
         }
-        if (verificationRepository.existsByUser_IdAndStatus(currentUser.getId(), VerificationStatus.PENDING)) {
+        if (verificationRepository.existsByUser_IdAndStatus(userId, VerificationStatus.PENDING)) {
             throw CustomException.from(VERIFICATION_ALREADY_REQUESTED);
         }
 
-        currentUser.markVerificationPending();
-        userRepository.save(currentUser);
+        user.markVerificationPending();
+        userRepository.save(user);
 
-        Verification verification = Verification.create(currentUser, request.imageUrl());
+        Verification verification = Verification.create(user, request.imageUrl());
         verificationRepository.save(verification);
 
-        log.info("기숙사 인증 요청: verificationId={}, userId={}", verification.getId(), currentUser.getId());
+        log.info("기숙사 인증 요청: verificationId={}, userId={}", verification.getId(), userId);
         return VerificationCreateResponse.of(verification.getId());
     }
 
