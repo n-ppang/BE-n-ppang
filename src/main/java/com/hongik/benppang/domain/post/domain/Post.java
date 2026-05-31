@@ -88,6 +88,9 @@ public class Post extends BaseEntity {
 
     public static Post create(
             User author, String title, String content, String thumbnailUrl, Long totalPrice, Integer maxParticipants) {
+        if (maxParticipants < 1) {
+            throw CustomException.from(POST_MAX_PARTICIPANTS_INVALID);
+        }
         return new Post(
                 author, title, content, thumbnailUrl, totalPrice, maxParticipants, 1, 0, PostStatus.IN_PROGRESS, null);
     }

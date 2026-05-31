@@ -53,6 +53,16 @@ class PostTest {
 
             assertThat(post.getOpenChatLink()).isNull();
         }
+
+        @Test
+        void 최대_참여_인원이_1보다_작으면_POST_MAX_PARTICIPANTS_INVALID_예외가_발생한다() {
+            User author = createUser(AUTHOR_ID);
+
+            assertThatThrownBy(() -> Post.create(author, TITLE, CONTENT, THUMBNAIL_URL, TOTAL_PRICE, 0))
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(POST_MAX_PARTICIPANTS_INVALID);
+        }
     }
 
     @Nested
