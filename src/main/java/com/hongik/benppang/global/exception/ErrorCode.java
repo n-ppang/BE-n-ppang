@@ -40,6 +40,11 @@ public enum ErrorCode {
     PARTICIPATION_ALREADY_EXISTS(CONFLICT, "이미 참여 중인 공동구매입니다."),
     PARTICIPATION_NOT_FOUND(NOT_FOUND, "참여 내역을 찾을 수 없습니다."),
 
+    VERIFICATION_NOT_FOUND(NOT_FOUND, "기숙사 인증 요청을 찾을 수 없습니다."),
+    VERIFICATION_ALREADY_REQUESTED(CONFLICT, "이미 처리 대기 중인 기숙사 인증 요청이 있습니다."),
+    VERIFICATION_ALREADY_APPROVED(CONFLICT, "이미 기숙사 인증이 완료된 사용자입니다."),
+    VERIFICATION_ALREADY_PROCESSED(CONFLICT, "이미 처리된 기숙사 인증 요청입니다."),
+
     IMAGE_INVALID_FILE(BAD_REQUEST, "업로드할 이미지 파일이 비어 있습니다."),
     IMAGE_INVALID_FORMAT(BAD_REQUEST, "지원하지 않는 이미지 형식입니다. (jpg, png만 허용)"),
     IMAGE_SIZE_EXCEEDED(BAD_REQUEST, "이미지 크기가 허용 한도를 초과했습니다."),
