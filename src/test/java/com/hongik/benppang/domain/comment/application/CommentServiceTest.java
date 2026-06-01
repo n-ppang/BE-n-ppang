@@ -143,6 +143,49 @@ class CommentServiceTest extends BaseIntegrationTest {
     }
 
     @Nested
+    class 댓글을_삭제할_때 {
+
+        @Test
+        void 작성자_본인이_요청하면_댓글이_삭제된다() {
+            saveUserAndLogin();
+            PostCreateResponse post = postService.createPost(createPostRequest());
+            saveOtherUserAndLogin();
+            CommentCreateResponse created =
+                    commentService.createComment(post.postId(), new CommentCreateRequest(COMMENT_CONTENT, null));
+
+            commentService.deleteComment(post.postId(), created.commentId());
+
+            assertThat(commentRepository.findById(created.commentId())).isEmpty();
+        }
+
+        @Test
+        void 작성자가_아니면_COMMENT_FORBIDDEN_예외가_발생한다() {
+            saveUserAndLogin();
+            PostCreateResponse post = postService.createPost(createPostRequest());
+            saveOtherUserAndLogin();
+            CommentCreateResponse created =
+                    commentService.createComment(post.postId(), new CommentCreateRequest(COMMENT_CONTENT, null));
+            loginAsAuthor();
+
+            assertThatThrownBy(() -> commentService.deleteComment(post.postId(), created.commentId()))
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(COMMENT_FORBIDDEN);
+        }
+
+        @Test
+        void 존재하지_않는_commentId면_COMMENT_NOT_FOUND_예외가_발생한다() {
+            saveUserAndLogin();
+            PostCreateResponse post = postService.createPost(createPostRequest());
+
+            assertThatThrownBy(() -> commentService.deleteComment(post.postId(), 9999L))
+                    .isInstanceOf(CustomException.class)
+                    .extracting("errorCode")
+                    .isEqualTo(COMMENT_NOT_FOUND);
+        }
+    }
+
+    @Nested
     class 댓글이_있는_게시글을_삭제할_때 {
 
         @Test
