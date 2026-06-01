@@ -40,6 +40,9 @@ public enum ErrorCode {
     PARTICIPATION_ALREADY_EXISTS(CONFLICT, "이미 참여 중인 공동구매입니다."),
     PARTICIPATION_NOT_FOUND(NOT_FOUND, "참여 내역을 찾을 수 없습니다."),
 
+    COMMENT_NOT_FOUND(NOT_FOUND, "댓글을 찾을 수 없습니다."),
+    COMMENT_FORBIDDEN(FORBIDDEN, "댓글에 대한 권한이 없습니다."),
+
     LIKE_ALREADY_EXISTS(CONFLICT, "이미 좋아요한 게시글입니다."),
     LIKE_NOT_FOUND(NOT_FOUND, "좋아요 내역을 찾을 수 없습니다."),
 

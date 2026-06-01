@@ -41,6 +41,18 @@ public class CommentService {
         return CommentCreateResponse.of(comment.getId());
     }
 
+    @Transactional
+    public void deleteComment(Long postId, Long commentId) {
+        User currentUser = userUtil.getCurrentUser();
+        Comment comment = commentRepository
+                .findByIdAndPost_Id(commentId, postId)
+                .orElseThrow(() -> CustomException.from(COMMENT_NOT_FOUND));
+        comment.validateOwnedBy(currentUser.getId());
+
+        commentRepository.delete(comment);
+        log.info("댓글 삭제 완료: commentId={}, postId={}, userId={}", commentId, postId, currentUser.getId());
+    }
+
     @Transactional(readOnly = true)
     public List<CommentListResponse> getComments(Long postId) {
         if (!postRepository.existsById(postId)) {

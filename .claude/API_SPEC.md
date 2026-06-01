@@ -412,6 +412,12 @@
 }
 ```
 
+### 6.3 댓글 삭제
+
+- **Method & Endpoint**: `DELETE /posts/{postId}/comments/{commentId}`
+- **설명**: 댓글 작성자 본인만 삭제할 수 있다.
+- **Response (204 No Content)**: *(Empty Body)*
+
 ## 7. 좋아요 (Like)
 
 ### 7.1 게시글 좋아요
