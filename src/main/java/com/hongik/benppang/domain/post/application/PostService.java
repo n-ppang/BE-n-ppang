@@ -4,6 +4,7 @@ import static com.hongik.benppang.global.exception.ErrorCode.*;
 
 import com.hongik.benppang.domain.comment.dao.CommentRepository;
 import com.hongik.benppang.domain.like.dao.LikeRepository;
+import com.hongik.benppang.domain.participation.dao.ParticipationRepository;
 import com.hongik.benppang.domain.post.dao.PostRepository;
 import com.hongik.benppang.domain.post.domain.Post;
 import com.hongik.benppang.domain.post.domain.PostStatus;
@@ -32,6 +33,7 @@ public class PostService {
     private final PostRepository postRepository;
     private final LikeRepository likeRepository;
     private final CommentRepository commentRepository;
+    private final ParticipationRepository participationRepository;
     private final UserUtil userUtil;
 
     @Transactional
@@ -62,7 +64,11 @@ public class PostService {
     public PostDetailResponse getPost(Long postId) {
         Post post = postRepository.findByIdFetch(postId).orElseThrow(() -> CustomException.from(POST_NOT_FOUND));
         User author = post.getAuthor();
-        return PostDetailResponse.of(post, author);
+        boolean isParticipate = userUtil.findCurrentUser()
+                .map(currentUser -> post.isAuthor(currentUser.getId())
+                        || participationRepository.existsByPost_IdAndUser_Id(postId, currentUser.getId()))
+                .orElse(false);
+        return PostDetailResponse.of(post, author, isParticipate);
     }
 
     @Transactional

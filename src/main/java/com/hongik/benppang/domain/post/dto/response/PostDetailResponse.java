@@ -17,9 +17,10 @@ public record PostDetailResponse(
         @Schema(description = "게시글 상태", example = "IN_PROGRESS") String status,
         @Schema(description = "카카오 오픈채팅 링크", example = "https://open.kakao.com/o/sometoken") String openChatLink,
         @Schema(description = "작성자 정보") Author author,
+        @Schema(description = "현재 로그인한 사용자의 참여 여부", example = "true") boolean isParticipate,
         @Schema(description = "생성 일시", example = "2026-05-13T12:00:00") LocalDateTime createdAt) {
 
-    public static PostDetailResponse of(Post post, User author) {
+    public static PostDetailResponse of(Post post, User author, boolean isParticipate) {
         return new PostDetailResponse(
                 post.getId(),
                 post.getTitle(),
@@ -32,6 +33,7 @@ public record PostDetailResponse(
                 post.getStatus().name(),
                 post.getOpenChatLink(),
                 Author.of(author),
+                isParticipate,
                 post.getCreatedAt());
     }
 
