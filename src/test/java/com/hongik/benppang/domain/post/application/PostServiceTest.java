@@ -6,6 +6,7 @@ import static com.hongik.benppang.global.exception.ErrorCode.*;
 import static org.assertj.core.api.Assertions.*;
 
 import com.hongik.benppang.config.helper.BaseIntegrationTest;
+import com.hongik.benppang.domain.participation.application.ParticipationService;
 import com.hongik.benppang.domain.post.dao.PostRepository;
 import com.hongik.benppang.domain.post.domain.Post;
 import com.hongik.benppang.domain.post.domain.PostStatus;
@@ -37,6 +38,9 @@ class PostServiceTest extends BaseIntegrationTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private ParticipationService participationService;
 
     @Nested
     class 게시글을_생성할_때 {
@@ -137,6 +141,52 @@ class PostServiceTest extends BaseIntegrationTest {
             assertThat(response.author().nickname()).isEqualTo(NICKNAME);
             assertThat(response.author().roomNumber()).isEqualTo(ROOM_NUMBER);
             assertThat(response.createdAt()).isNotNull();
+        }
+
+        @Test
+        void 작성자가_조회하면_isParticipate가_true다() {
+            saveUserAndLogin();
+            PostCreateResponse created = postService.createPost(createRequest());
+
+            PostDetailResponse response = postService.getPost(created.postId());
+
+            assertThat(response.isParticipate()).isTrue();
+        }
+
+        @Test
+        void 참여한_사용자가_조회하면_isParticipate가_true다() {
+            saveUserAndLogin();
+            PostCreateResponse created = postService.createPost(createRequest());
+            User participant = saveOtherUser();
+            login(participant);
+            participationService.participate(created.postId());
+
+            PostDetailResponse response = postService.getPost(created.postId());
+
+            assertThat(response.isParticipate()).isTrue();
+        }
+
+        @Test
+        void 참여하지_않은_사용자가_조회하면_isParticipate가_false다() {
+            saveUserAndLogin();
+            PostCreateResponse created = postService.createPost(createRequest());
+            User other = saveOtherUser();
+            login(other);
+
+            PostDetailResponse response = postService.getPost(created.postId());
+
+            assertThat(response.isParticipate()).isFalse();
+        }
+
+        @Test
+        void 비로그인_사용자가_조회하면_예외없이_isParticipate가_false다() {
+            saveUserAndLogin();
+            PostCreateResponse created = postService.createPost(createRequest());
+            SecurityContextHolder.clearContext();
+
+            PostDetailResponse response = postService.getPost(created.postId());
+
+            assertThat(response.isParticipate()).isFalse();
         }
 
         @Test
