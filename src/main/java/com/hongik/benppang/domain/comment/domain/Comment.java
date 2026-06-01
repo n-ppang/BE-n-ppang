@@ -1,10 +1,11 @@
 package com.hongik.benppang.domain.comment.domain;
 
+import static com.hongik.benppang.global.exception.ErrorCode.*;
+
 import com.hongik.benppang.domain.common.BaseEntity;
 import com.hongik.benppang.domain.post.domain.Post;
 import com.hongik.benppang.domain.user.domain.User;
 import com.hongik.benppang.global.exception.CustomException;
-import com.hongik.benppang.global.exception.ErrorCode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -56,7 +57,7 @@ public class Comment extends BaseEntity {
 
     public void validateOwnedBy(Long userId) {
         if (!author.getId().equals(userId)) {
-            throw CustomException.from(ErrorCode.COMMENT_FORBIDDEN);
+            throw CustomException.from(COMMENT_FORBIDDEN);
         }
     }
 }
