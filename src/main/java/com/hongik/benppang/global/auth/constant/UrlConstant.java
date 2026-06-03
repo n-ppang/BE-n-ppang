@@ -6,8 +6,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = lombok.AccessLevel.PRIVATE)
 public class UrlConstant {
 
-    public static final String WILDCARD = "*";
-    public static final List<String> ALLOWED_ORIGIN_PATTERNS = List.of(WILDCARD); // TODO: 프론트엔드 배포 이후 변경
+    public static final String FRONTEND_ORIGIN = "https://fe-n-ppang.vercel.app";
+    public static final List<String> ALLOWED_ORIGIN_PATTERNS = List.of(FRONTEND_ORIGIN);
 
     public static final String SWAGGER_RESOURCES_URL = "/swagger-resources/**";
     public static final String SWAGGER_UI_URL = "/swagger-ui/**";
